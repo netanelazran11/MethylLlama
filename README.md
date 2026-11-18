@@ -2,6 +2,8 @@
 
 **A self-supervised foundation model for human DNA methylation profiles.**
 
+[![DOI](https://zenodo.org/badge/1276853848.svg)](https://doi.org/10.5281/zenodo.24342984)
+
 [Model weights (Hugging Face)](https://huggingface.co/netanelazran1/MethylLlama) ·
 [Results](results/README.md) · [Tutorials](tutorials/) · License: Apache 2.0
 
@@ -251,6 +253,7 @@ The manuscript is in preparation. Until a preprint is available, please cite thi
   author = {Azran, Netanel and Rosen-Zvi, Michal and Yakir, Benjamin and Danziger, Michael M.},
   title  = {{MethylLlama}: self-supervised foundation modelling of human {DNA} methylation profiles},
   year   = {2026},
+  doi    = {10.5281/zenodo.24342984},
   url    = {https://github.com/netanelazran11/MethylLlama}
 }
 ```

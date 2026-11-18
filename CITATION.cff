@@ -4,6 +4,7 @@ title: "MethylLlama: self-supervised foundation modelling of human DNA methylati
 type: software
 version: 1.0.0
 license: Apache-2.0
+doi: "10.5281/zenodo.24342984"
 repository-code: "https://github.com/netanelazran11/MethylLlama"
 url: "https://huggingface.co/netanelazran1/MethylLlama"
 abstract: >-
