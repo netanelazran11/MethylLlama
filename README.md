@@ -94,7 +94,7 @@ them there (or from `$METHYLLAMA_CKPT_DIR`), and otherwise download them from Hu
 ## Reproducing the manuscript
 
 `tutorials/reproduce_paper_results.ipynb` recomputes the numbers of the manuscript from the result
-files in `results/` and checks each against the printed value (403 values, all reproduced in the
+files in `results/` and checks each against the printed value (403 values, all reproduced on Linux in the
 environment of `requirements-lock.txt`). It needs no GPU and no data download and runs in a few
 minutes on a laptop CPU.
 
