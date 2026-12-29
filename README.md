@@ -32,14 +32,14 @@ age prediction. [PDF](docs/images/fig1_methylllama_overview.pdf)</sub>
 MedAE gap, paired bootstrap (10,000 resamples): 0.589 years [0.338, 0.815] against MethylGPT,
 0.325 years [0.072, 0.594] against ElasticNetCV.
 
-| CNS tumour classification, 91 classes, frozen representation + linear classifier (balanced accuracy) | complete profiles | 5 % of CpGs (trained and tested at 5 %) |
-|---|---|---|
-| **MethylLlama** | 0.95 | **0.83** |
-| best raw-β baseline | **0.97** | 0.56 |
-| MethylGPT | 0.84 | 0.49 |
+| CNS tumour classification, 91 classes (balanced accuracy) by share of CpGs measured | 1% | 5% | 20% | 50% | 100% |
+|---|---|---|---|---|---|
+| **MethylLlama** | **0.37** | **0.83** | **0.93** | **0.95** | 0.95 |
+| best raw-β baseline | 0.17 | 0.56 | 0.86 | 0.94 | **0.97** |
+| MethylGPT | 0.20 | 0.49 | 0.71 | 0.81 | 0.84 |
 
-With classifiers trained and tested on incomplete profiles, MethylLlama is the most accurate
-representation from 0.5 % to 50 % of the CpGs; the raw-β classifier leads from 80 %. All tables and
+Frozen representations with a linear classifier, trained and tested at the same share of CpGs. MethylLlama is the most accurate
+representation from 0.5% to 50% of the CpGs; the raw-β classifier leads from 80%. All tables and
 intervals: [`results/README.md`](results/README.md).
 
 ## Installation
