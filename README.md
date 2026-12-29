@@ -18,7 +18,7 @@ CNS tumour classification.
 </p>
 
 <sub>Data (a), the two random pretraining views of one profile (b), the encoder (c), the mWCED pretraining objective (d), and downstream use (e): the frozen
-encoder for CNS tumour classification, study structure and cross-view consistency; the fine-tuned encoder for
+encoder for CNS tumour classification, tissue and study structure and cross-view consistency; the fine-tuned encoder for
 age prediction. [PDF](docs/images/fig1_methylllama_overview.pdf)</sub>
 
 ## Key results
@@ -125,7 +125,7 @@ CNS, pilots and figures), follow [`docs/REPRODUCE.md`](docs/REPRODUCE.md).
 | Sample representation | CLS token → linear + tanh (pooler) |
 | Vocabulary | 49,156 CpGs + 5 special tokens |
 | Parameters | 16.6 M (12.6 M in the CpG embedding table) |
-| Pretraining | two independent 50 % views; reconstruction of withheld CpGs from the CLS representation; symmetric InfoNCE between views (weight 0.05, temperature 0.1) |
+| Pretraining | two independently drawn 50% views (overlapping in about half); reconstruction of withheld CpGs from the CLS representation; symmetric InfoNCE between views (weight 0.05, temperature 0.1) |
 | Fine-tuning (age) | head 256 → 128 → 64 → 1, Huber loss, five folds, predictions averaged |
 
 The encoder is plain PyTorch. Tokenization uses the multi-field tokenizer of
