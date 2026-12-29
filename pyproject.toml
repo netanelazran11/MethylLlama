@@ -29,7 +29,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # figures and analyses in scripts/
-analysis = ["matplotlib>=3.7", "umap-learn>=0.5", "pyarrow>=14"]
+analysis = ["matplotlib>=3.7", "umap-learn>=0.5", "pyarrow>=14", "openpyxl>=3.1"]
 # experiment tracking used by the training scripts (set WANDB_MODE=offline to log locally)
 wandb = ["wandb>=0.16"]
 # notebooks in tutorials/

@@ -30,6 +30,9 @@ CHECKPOINT="${CHECKPOINT:?ERROR: set CHECKPOINT to the 6L pretrain checkpoint pa
 
 REPO="${METHYLLAMA_REPO:-${SLURM_SUBMIT_DIR:-$(pwd)}}"
 source "${REPO}/configs/paths.sh" || { echo "ERROR: create configs/paths.sh from configs/paths.example.sh and run from the repository root"; exit 1; }
+# The duplicate pairs written by scripts/data/analyze_full_dataset.py; without them the data module
+# only warns and trains on a different (non-deduplicated) set, so stop here instead.
+[ -f "${REPO}/dataset_fingerprint_outputs/duplicate_pairs.csv" ] || { echo "ERROR: ${REPO}/dataset_fingerprint_outputs/duplicate_pairs.csv not found; run scripts/data/analyze_full_dataset.py first"; exit 1; }
 LOGDIR="${REPO}/logs_llama-wced"
 
 DATA="${METHYLLAMA_DATA}/data_methyl_21k_h5ad/altumage_21k_3way.h5ad"

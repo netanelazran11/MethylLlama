@@ -31,7 +31,9 @@ Run from the repository root, after `scripts/data/create_kfold_splits.py` has wr
 - **Pretrained checkpoint**: the released 256-dimensional checkpoint (6 layers, 4 heads, 15.4 M
   parameters) at `pretrained/methylgpt/medium-best_model_epoch6.pt`. It was listed as
   *methylGPT-medium* in the MethylGPT README when it was downloaded and is listed as
-  *methylGPT-large* (same download folder) since the repository's March 2026 revision.
+  *methylGPT-large* (same download folder) since the repository's March 2026 revision:
+  [download folder](https://drive.google.com/drive/folders/1lt8SF9MvoytPN3DeaxIss_ED9zNpf_Le), listed in the
+  [README at tag `methylgpt-original-2026-03-05`](https://github.com/albert-ying/MethylGPT/tree/methylgpt-original-2026-03-05#pretrained-models).
 - **Data**: `METHYLLAMA_DATA` holds the downstream h5ad (as for MethylLlama). The configs read
   MethylGPT files from `data/methylgpt/` (set `METHYLGPT_DATA` to the same place, or link it):
   `cpg_ids/probe_ids_type3.csv`, the MethylGPT 49,156-CpG input list.

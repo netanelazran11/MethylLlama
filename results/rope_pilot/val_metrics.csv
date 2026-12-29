@@ -1,0 +1,3 @@
+run,positions,job_id,selected_epoch,epochs_logged,val_recon_loss,val_pearson,selection_rule
+ropeA-genomic-5k-45740643,genomic rank,45740643,60,62,0.0906,0.9357,lowest validation reconstruction loss
+ropeB-nogenomic-5k-45763963,sequential,45763963,72,90,0.1585,0.9017,lowest validation reconstruction loss

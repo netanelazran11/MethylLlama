@@ -15,7 +15,7 @@ summary statistics.
 | File | Content | Written by |
 |---|---|---|
 | `methyllama/fold_{0..4}_predictions.csv` | per-profile age predictions of each fold on the 2,149-profile test set | `scripts/finetune/run_kfold_test_predictions.sh` |
-| `methylgpt/fold_{0..4}_predictions.csv` | the same for the five MethylGPT folds (released MethylGPT checkpoint, encoder and age head trained, same folds; settings in `scripts/methylgpt/README.md`) | MethylGPT fine-tuning pipeline (`METHYLGPT_DIR`) |
+| `methylgpt/fold_{0..4}_predictions.csv` | the same for the five MethylGPT folds (released MethylGPT checkpoint, encoder and age head trained, same folds; settings in `scripts/methylgpt/README.md`) | `scripts/methylgpt/` (`extract_predictions_fold.sh`) |
 | `paired_per_subject_predictions.csv` | true age, MethylLlama ensemble, MethylGPT ensemble (same profiles) | `scripts/evaluation/paired_bootstrap_comparison.py` |
 | `paired_bootstrap_summary.json` | point estimates and paired bootstrap intervals (10,000 resamples, seed 0) | same |
 | `age_restricted_paired_bootstrap_summary.json` | the same within age ≥ 18 and age ≥ 40 (Fig. 4c) | `scripts/evaluation/age_restricted_paired_bootstrap.py` (added for the release; reproduces the stored values exactly) |
@@ -114,6 +114,7 @@ scikit-learn version and differs only in four balanced accuracies at the third d
 |---|---|---|
 | `rope_ablation_summary.json` | contextual CpG similarity of the two pilot models for adjacent CpGs, random pairs and distance 100 (genomic positions 0.9831 / 0.8857; sequential positions 0.9931 / 0.9621) | `scripts/rope_pilot/analyze_rope_ablation_comparison.py` |
 | `rope_ablation_curve_A.csv`, `rope_ablation_curve_B.csv` | mean cosine by genomic distance, run A (genomic positions) and run B (sequential positions) | same |
+| `val_metrics.csv` | the reconstruction and Pearson values of Supplementary Note 1, with the epoch each pilot checkpoint was selected at (lowest validation reconstruction loss) | read from the training logs of the two pilot runs |
 
 The script writes these files to `outputs/ablation_rope/`. The pilot checkpoints and their
 reconstruction diagnostics are listed in `docs/PROVENANCE.md`.

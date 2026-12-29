@@ -4,7 +4,7 @@
 # Usage:
 #   CHECKPOINT=/path/to/pretrain.ckpt bash scripts/finetune/launch_kfold.sh
 #
-# All 5 jobs run simultaneously. Each takes up to 48h on goldfish/H200.
+# All 5 jobs run simultaneously. Each took up to 48 h on one H200 GPU in the original runs.
 # Monitor: squeue -u $USER
 
 set -euo pipefail

@@ -18,12 +18,13 @@ from `results/cns/sparse_correctness.npz`.
 | Capper sample sheet: GSM, set (reference GSE90496 / validation GSE109379), methylation class, material, platform, from the GEO series matrices | `resources/cns/capper_samples.csv`, `resources/cns/class_description.csv` |
 | Pretraining partition of every corpus profile | `outputs/pretrain_overlap/pretrain_ids.csv.gz` (`scripts/data/pretrain_overlap_by_id.py`) |
 | MethylLlama checkpoint, tokenizer, genomic rank | `checkpoints/pretrained/` (`scripts/download_checkpoint.sh`), `tokenizer/`, `resources/cpg_genomic_rank.npy` |
-| MethylGPT checkpoint and input list | `pretrained/methylgpt/medium-best_model_epoch6.pt`, `${METHYLGPT_DATA}/cpg_ids/probe_ids_type3.csv` (`scripts/methylgpt/README.md`) |
+| MethylGPT checkpoint and input list | `pretrained/methylgpt/medium-best_model_epoch6.pt`, `${METHYLGPT_DATA}/cpg_ids/probe_ids_type3.csv` (download: [`docs/REPRODUCE.md`](../../docs/REPRODUCE.md#input-data)) |
 | External cohort labels | Supplementary Table 1 of Sturm et al., *Nat. Med.* 2023 (`41591_2023_2255_MOESM3_ESM.xlsx`) and the two GSE215240 series matrices; read by `external_labels.py` |
 
 MethylLlama steps run in the MethylLlama environment (`methyllama_env`), MethylGPT extraction in the MethylGPT
-environment (`methylgpt_env`, with flash-attn; see `scripts/methylgpt/README.md`), all from the repository root.
-Everything is written under `outputs/cns/`.
+environment (`methylgpt_env`, with flash-attn; see `scripts/methylgpt/README.md`), all from the repository root
+after `source configs/paths.sh`. Everything is written under `outputs/cns/`. `external_labels.py` reads the
+`.xlsx` supplement and needs `openpyxl`.
 
 ## Steps
 

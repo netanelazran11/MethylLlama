@@ -2,23 +2,24 @@
 Generate 5-fold stratified cross-validation splits for MethylLlama fine-tuning.
 
 Strategy:
-  - Fixed test set  : obs['split'] == 'test'  (1,927 samples, never touched)
-  - Pool for CV     : obs['split'] in {'train','valid'}  (8,431 samples)
+  - Fixed test set  : obs['split'] == 'test'  (2,149 profiles in the released partition, never touched)
+  - Pool for CV     : obs['split'] in {'train','valid'}  (8,440 profiles)
   - Stratification  : age_bin (10-yr) × tissue_type
   - 5-fold CV       : StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 
 Outputs (in OUT_DIR):
-  test_ids.npy          — fixed test set GSM IDs (string array, 1,927)
-  fold_0_train.npy      — train GSM IDs for fold 0  (~6,745)
-  fold_0_val.npy        — val   GSM IDs for fold 0  (~1,686)
+  test_ids.npy          — fixed test set GSM IDs (string array, 2,149)
+  fold_0_train.npy      — train GSM IDs for fold 0  (6,752)
+  fold_0_val.npy        — val   GSM IDs for fold 0  (1,688)
   ...
   fold_4_train.npy
   fold_4_val.npy
 
-Usage on cluster:
-  cd <repository root>
-  source bmfm_methyl_env/bin/activate
+Usage (from the repository root):
+  source configs/paths.sh && methyllama_env
   python scripts/data/create_kfold_splits.py
+
+The resulting partition is also shipped as results/splits/downstream_age_splits.csv.
 """
 
 import h5py

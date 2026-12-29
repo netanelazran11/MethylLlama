@@ -23,11 +23,15 @@ RANK_DOWNSTREAM = ROOT / "resources/cpg_genomic_rank_finetune.npy"   # 21,368-Cp
 def checkpoint(name):
     """Path of a released checkpoint, e.g. 'pretrained/methyllama_pretrained_epoch85.ckpt'.
 
-    Downloaded from Hugging Face, or read from $METHYLLAMA_CKPT_DIR/<name> if that variable is set.
+    Read from $METHYLLAMA_CKPT_DIR/<name> if that variable is set, else from checkpoints/<name> of the
+    repository if scripts/download_checkpoint.sh has written it there, else downloaded from Hugging Face.
     """
     local = os.environ.get("METHYLLAMA_CKPT_DIR")
     if local:
         return str(Path(local) / name)
+    downloaded = ROOT / "checkpoints" / name
+    if downloaded.exists():
+        return str(downloaded)
     from huggingface_hub import hf_hub_download
     return hf_hub_download(repo_id=HF_REPO, filename=name)
 
