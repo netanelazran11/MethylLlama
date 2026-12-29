@@ -1,5 +1,5 @@
 """
-probe_external_sparse_B.py  (CNS task, stage 6 - external cohort, head trained on sparse profiles)
+probe_external_sparse_B.py  (CNS task: external cohort, head trained on sparse profiles)
 =================================================================================================
 Scenario B on GSE215240: at each level and mask seed, a head is trained on the 2,798 Capper reference profiles seen at
 that level (the existing Capper masks and sparse embeddings) and tested on the external profiles at the same level

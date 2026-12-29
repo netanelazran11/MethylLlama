@@ -10,12 +10,11 @@
 #SBATCH --output=logs/%x_%j.out
 #SBATCH --error=logs/%x_%j.err
 # SLURM partition is site-specific: add one if your cluster requires it.
-# Resources used for the manuscript run (authors' cluster): --partition=salmon --gres=gpu:l40s:1
+# Resources used for the manuscript run (authors' cluster): --gres=gpu:l40s:1
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Standalone test-eval for the MethylLlama random-init baseline (Experiment A1 re-run),
-# which hit the 48h wall (job 45683236, crashed at epoch 187, best
-# val_medae=3.804) before its own auto test-eval step could run.
+# Test-set evaluation of the random-initialisation control (finetune_random_init.sh),
+# used when the training job ended before its own test step.
 #
 # Finds the best val_medae checkpoint under that run's output dir and
 # evaluates it on the same fixed test set used by the k-fold benchmark.

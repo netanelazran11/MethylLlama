@@ -1,13 +1,13 @@
 """
-extract_external_llama.py  (CNS task, stage 6 - MethylLlama on the external cohort)
+extract_external_llama.py  (CNS task: MethylLlama on the external cohort)
 ===================================================================================
 Frozen MethylLlama CLS of the GSE215240 profiles (build_external_cns.py), full profile: the input path and encoder
 call of extract_sparse_llama.py at level 100 % (imported unchanged), every measured CpG in genomic order.
 
-Gate before the cohort: the first 64 Capper profiles go through the same code and must match the existing
+Check before the cohort: the first 64 Capper profiles go through the same code and must match the existing
 cls_methylllama embeddings (min cosine > 0.9999), so the external CLS are comparable with the ones the probe trains on.
 
-Checks (the script stops on a failure): the gate; tokens per profile == measured CpGs; position_ids present;
+Checks (the script stops on a failure): the check above; tokens per profile == measured CpGs; position_ids present;
 finite embeddings.
 Outputs  outputs/cns/external/emb_llama/  embeddings_cls.npy, embeddings_mean.npy, n_tokens.npy,
          metadata.csv (sample_id = GSM, row order of the h5ad), summary.json
@@ -83,7 +83,7 @@ def main():
     cos = (c64 * R).sum(1) / (np.linalg.norm(c64, axis=1) * np.linalg.norm(R, axis=1))
     S["gate_capper64"] = {"cos_min": float(cos.min()), "maxabs": float(np.abs(c64 - R).max())}
     if cos.min() <= 0.9999:
-        raise SystemExit(f"gate failed: {S['gate_capper64']}")
+        raise SystemExit(f"check failed: {S['gate_capper64']}")
 
     t0 = time.time()
     ext = MethylationDataset(h5ad_path=a.data, split=None, normalize_age=False)

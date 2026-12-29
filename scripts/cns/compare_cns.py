@@ -1,8 +1,8 @@
 """
-compare_cns.py  (CNS task, stage 5)
+compare_cns.py  (CNS task)
 ====================================
 Turns the per-profile predictions of probe_cns.py into the comparison the task was designed for, and checks the
-success criteria fixed before running (CNS plan, 2026-10-25):
+success criteria fixed before running (Methods):
   1. MethylLlama balanced accuracy > MethylGPT, 95 % CI of the difference excluding zero, full data AND 5-shot.
   2. In 5-shot, MethylLlama > the best raw-data baseline (same CI rule).
   3. Otherwise: report no advantage.

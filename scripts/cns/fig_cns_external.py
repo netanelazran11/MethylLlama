@@ -1,5 +1,5 @@
 """
-fig_cns_external.py  (CNS task, stage 6 - external cohort figure)
+fig_cns_external.py  (CNS task: external cohort figure)
 =================================================================
 Draws the external test (GSE215240) from the files of probe_external.py (nothing is recomputed but the curves):
 

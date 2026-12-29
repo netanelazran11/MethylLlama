@@ -1,16 +1,16 @@
 """
-make_sparse_masks_high.py  (CNS task, stage 3 - masks above 50 %)
+make_sparse_masks_high.py  (CNS task: masks above 50 %)
 ================================================================
 make_sparse_masks.py stores each profile's random order of measured CpGs only up to k(50 %). To place the crossover
 between 50 % and complete profiles, levels 60-90 % need longer orders. This script draws the SAME orders (same
 generator, same seed, same loop; rng.permutation draws the whole permutation before truncation) and stores them up to
 k(90 %). So every level is nested with the existing ones: 0.5 % c ... c 50 % c 60 % c ... c 90 %.
 
-Gate (the script stops on a failure): for every seed, the first k(50 %) columns must equal the existing order_s<seed>.npy
+Check (the script stops on a failure): for every seed, the first k(50 %) columns must equal the existing order_s<seed>.npy
 exactly, i.e. every existing level keeps the same CpGs.
 
 Outputs  outputs/cns/sparse/masks_high/  order_s<seed>.npy (uint16 [n, k(90)], 65535 = none), n_measured.npy,
-         metadata.csv (copied), levels.json (levels 0.5-90, md5, gate result)
+         metadata.csv (copied), levels.json (levels 0.5-90, md5, check result)
   python scripts/cns/make_sparse_masks_high.py            (CPU, a few minutes, ~1 GB for 3 seeds)
 """
 import argparse
@@ -62,7 +62,7 @@ def main():
         f = out / f"order_s{s}.npy"
         np.save(f, order)
         info["md5"][f.name] = md5(f)
-        print(f"seed {s}: saved {f.name} {order.shape}, prefix gate passed", flush=True)
+        print(f"seed {s}: saved {f.name} {order.shape}, prefix check passed", flush=True)
     np.save(out / "n_measured.npy", n_meas)
     shutil.copy(old / "metadata.csv", out / "metadata.csv")
     json.dump(info, open(out / "levels.json", "w"), indent=1)

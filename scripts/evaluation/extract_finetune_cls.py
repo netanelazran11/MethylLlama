@@ -34,7 +34,6 @@ import logging
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 import torch
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")

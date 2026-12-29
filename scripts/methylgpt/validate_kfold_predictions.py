@@ -228,9 +228,8 @@ def check_cross_fold_consistency(results: list[FoldResult]) -> bool:
 
 
 def check_determinism(fold: int) -> bool:
-    """Rerun ONE fold's extraction a second time and diff predictions.
-    Nothing fold-specific affects reproducibility, so proving it once is
-    sufficient (halves runtime vs. checking all 5)."""
+    """Re-extract one fold and compare with the saved predictions (extraction has no
+    fold-specific state, so one fold is checked)."""
     pred_dir = Path(os.environ.get(
         "METHYLGPT_PRED_OUTPUT_DIR",
         str(SCRIPT_DIR.parent.parent / "outputs" / "bootstrap_predictions" / "methylgpt"),

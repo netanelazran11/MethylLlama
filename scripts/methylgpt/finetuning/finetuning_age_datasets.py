@@ -38,7 +38,7 @@ def find_repo_root(start: Path) -> Path:
 REPO_ROOT = find_repo_root(Path(__file__))
 
 # Optional: base directory for fine-tuning parquet files (can be set in the environment)
-# Example (Moriah):
+# Example:
 #   export METHYLGPT_FINETUNE_DATA_ROOT=/path/to/finetuning_data
 FINETUNE_DATA_ROOT = Path(
     os.environ.get(

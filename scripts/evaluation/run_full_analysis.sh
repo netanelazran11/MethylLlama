@@ -10,10 +10,10 @@
 #SBATCH --output=logs/%x_%j.out
 #SBATCH --error=logs/%x_%j.err
 # SLURM partition is site-specific: add one if your cluster requires it.
-# Resources used for the manuscript run (authors' cluster): --partition=salmon --gres=gpu:l40s:1
+# Resources used for the manuscript run (authors' cluster): --gres=gpu:l40s:1
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Full MethylLlama pretrain (ep85) representation analysis — new-architecture folder.
+# Full MethylLlama pretrain (ep85) representation analysis.
 # Runs: (1) extract CLS + CpG-embedding matrices, probes and geometry (Fig. 3, Table S2)
 #       (2) visualize_cls          (PCA/UMAP coloured by age/tissue; UMAP coordinates of Fig. 3a,b)
 #       (3) analyze_cpg_embeddings (genomic locality in the static CpG embeddings; Supplementary Note 1)

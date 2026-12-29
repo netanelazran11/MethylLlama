@@ -1,5 +1,5 @@
 """
-build_external_cns.py  (CNS task, stage 6 - input of the external cohort GSE215240)
+build_external_cns.py  (CNS task: input of the external cohort GSE215240)
 ===================================================================================
 Turns the two processed beta matrices that GSE215240 deposited on GEO (EPIC 937 + 450K 187 profiles) into the
 models' input: one row per profile, the 49,156 model CpGs in corpus order, NaN where the array has no probe

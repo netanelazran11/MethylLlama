@@ -45,7 +45,7 @@ from sklearn.linear_model import Ridge
 from sklearn.metrics import r2_score
 
 sys.path.insert(0, str(Path(__file__).parent))
-from common_style import COL_ENET, COL_GPT, COL_LLAMA, apply_style, panel_label, save
+from common_style import COL_ENET, COL_LLAMA, apply_style, panel_label, save
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 

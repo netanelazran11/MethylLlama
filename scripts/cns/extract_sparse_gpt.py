@@ -1,5 +1,5 @@
 """
-extract_sparse_gpt.py  (CNS task, stage 3 - MethylGPT on sparse profiles)
+extract_sparse_gpt.py  (CNS task: MethylGPT on sparse profiles)
 =========================================================================
 Frozen MethylGPT-medium embeddings of the Capper profiles when each profile shows only the CpGs kept by the sparse
 masks (make_sparse_masks.py). Model build, input and safeguards are those of extract_cls_methylgpt.py (copied, so
@@ -10,7 +10,7 @@ appended, include_zero_gene, bf16 autocast. MethylGPT always reads all 49,156 po
 Checks (in summary.json; the script stops on the first two)
   - finite embeddings; no two profiles with bit-identical CLS (the batch>1 signature)
   - first 8 profiles run twice (max |diff|)
-  - level 100%: cosine and max |diff| against the existing cls_methylgpt embeddings (gate: min cosine > 0.9999)
+  - level 100%: cosine and max |diff| against the existing cls_methylgpt embeddings (check: min cosine > 0.9999)
 
 Outputs  outputs/cns/sparse/emb_gpt/<L100 | L5_s0 | ...>/
   embeddings_cls.npy, embeddings_mean.npy, n_measured_input.npy, metadata.csv, summary.json

@@ -1,33 +1,17 @@
 #!/usr/bin/env python3
 """
-Pretraining script for MethylLlama — LLaMA-style methylation encoder.
+mWCED pretraining of MethylLlama.
 
-Supports both WCED and MLM pretraining modes (same data module as SCBert).
-
-Architecture differences from standard pretrain.py:
-  - MethylLlamaModel replaces SCBertModel
-  - No bmfm_targets model dependency (pure PyTorch)
-  - No monkey-patching required (cpg_scale + ScaleAdapt are built-in)
-  - RMSNorm, Pre-LN, SwiGLU, RoPE used throughout
-  - ScaleAdaptEncoder for beta values (sinusoidal basis, trainable freqs)
+Encoder: MethylLlamaModel (pure PyTorch; RMSNorm, pre-norm, SwiGLU, genomic-rank RoPE),
+with a ScaleAdapt encoder for beta values (sinusoidal basis, trainable frequencies).
 
 Usage:
-  # WCED pretraining (recommended):
-  python -m bmfm_methylation.llama_methyl.pretrain_llama \\
+  python -m bmfm_methylation.llama.pretrain_llama \\
       data_path=/path/to/methylation.h5ad \\
       output_directory=./outputs/llama_wced
-
-  # MLM pretraining:
-  python -m bmfm_methylation.llama_methyl.pretrain_llama \\
-      data_path=/path/to/methylation.h5ad \\
-      pretraining_mode=mlm \\
-      output_directory=./outputs/llama_mlm
 """
 
-# =============================================================================
-# CRITICAL: Patch torch.load BEFORE any other imports!
-# PyTorch 2.6+ changed default weights_only=True which breaks Lightning checkpoints
-# =============================================================================
+# Checkpoints store OmegaConf objects: load with weights_only=False (see bmfm_methylation/__init__.py).
 import torch
 import torch.serialization
 
@@ -37,7 +21,6 @@ def _patched_load(*args, **kwargs):
     return _orig_load(*args, **kwargs)
 torch.load = _patched_load
 torch.serialization.load = _patched_load
-# =============================================================================
 
 import logging
 import os
@@ -226,8 +209,7 @@ def main(cfg: DictConfig):
     wced_contrastive       = cfg.get("wced_contrastive", False)
     wced_contrastive_wt    = cfg.get("wced_contrastive_weight", 0.0)
     wced_contrastive_temp  = cfg.get("wced_contrastive_temp", 0.1)
-    # scConcept-style variants (Bahrami et al. 2025); both default to the
-    # original behaviour so existing runs are unaffected.
+    # scConcept-style variants (Bahrami et al. 2025); the defaults reproduce the released checkpoint.
     wced_same_view_neg     = cfg.get("wced_contrastive_same_view_negatives", False)
     wced_disjoint_views    = cfg.get("wced_disjoint_views", False)
     wced_normalize_loss    = cfg.get("wced_normalize_loss", False)
@@ -355,8 +337,7 @@ def main(cfg: DictConfig):
 
     else:
         raise NotImplementedError(
-            "MLM pretraining for MethylLlama not yet implemented. "
-            "Use pretraining_mode=wced (recommended) or use pretrain.py for SCBert MLM."
+            "Only pretraining_mode=wced is supported in this release."
         )
 
     # Optionally initialize CpG embedding table with BMFM-DNA embeddings

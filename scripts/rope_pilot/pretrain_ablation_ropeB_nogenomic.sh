@@ -10,58 +10,30 @@
 #SBATCH --output=logs/%x_%j.out
 #SBATCH --error=logs/%x_%j.err
 # SLURM partition is site-specific: add one if your cluster requires it.
-# Resources used for the manuscript run (authors' cluster): --partition=goldfish --gres=gpu:h200:1
+# Resources used for the manuscript run (authors' cluster): --gres=gpu:h200:1
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Genomic RoPE ablation — RUN B: arbitrary-order positions (the "off" condition).
 #
-# Byte-for-byte identical to pretrain_ablation_ropeA_genomic.sh except:
-#   1. wced_genomic_rank_path is never passed (omitted entirely, not blanked —
-#      see note below on why that distinction matters).
-#   2. job-name / WANDB_RUN_NAME / echoed labels say "B / nogenomic".
-# Same architecture, same WCED hyperparameters, same fixed 5,000-sample
-# subset (pretrain_subset_5000.h5ad — the exact same file Run A used), same
-# epoch/early-stop targets, same everything else. This is deliberate: the
-# only intentional difference between A and B is whether RoPE receives
-# genomic-rank positions or falls back to sequential arbitrary-order ones.
-#
-# Verified at the code level before running (not just assumed):
-#   - bmfm_methylation/llama/pretrain_llama.py:232
-#       wced_genomic_rank_path = cfg.get("wced_genomic_rank_path", None)
-#     -> safely None when the CLI arg is omitted (confirmed by reading the code)
-#   - bmfm_methylation/shared/data_module.py:1113-1114
-#       if self.genomic_rank is not None: result["position_ids"] = position_ids_v1
-#     -> "position_ids" key is entirely ABSENT from the batch when disabled,
-#        not zero-filled (a zero-filled tensor would be a different, wrong
-#        condition — this confirms the actual fallback path is used)
-#   - bmfm_methylation/llama/model.py RotaryEmbedding.forward
-#       if position_ids is not None: ... else: sequential 0..L-1 fallback
-#     -> confirms position_ids=None correctly triggers arbitrary/sequential RoPE
-#   - pretrain_llama.py has a startup log line that prints the actual state:
-#       "genomic_RoPE=DISABLED" when off, "ENABLED path=..." when on
-#     -> CHECK THIS LINE IN THE JOB LOG after submitting, to confirm the run
-#        actually went in disabled, not just that we intended it to.
-#
-# IMPORTANT — do NOT set wced_genomic_rank_path="" (empty string) as a way to
-# "disable" it: cfg.get(...) only returns the None default when the key is
-# ABSENT. An empty string is not None, so WCEDCollator would try
-# np.load("") and crash. The line must be omitted entirely, which is what
-# this script does (compare against Run A's invocation: the
-# `wced_genomic_rank_path=...` line is simply not present below).
+# Identical to pretrain_ablation_ropeA_genomic.sh (same subset, architecture,
+# hyperparameters and stopping rule) except that wced_genomic_rank_path is not passed.
+# The collator then emits no position_ids and RoPE uses sequential positions 0..L-1;
+# the job log reports "genomic_RoPE=DISABLED". The argument must be omitted, not set
+# to "": an empty string is not None and the collator would try to load it.
 # ─────────────────────────────────────────────────────────────────────────────
 
 set -euo pipefail
 
 REPO="${METHYLLAMA_REPO:-${SLURM_SUBMIT_DIR:-$(pwd)}}"
 source "${REPO}/configs/paths.sh" || { echo "ERROR: create configs/paths.sh from configs/paths.example.sh and run from the repository root"; exit 1; }
-LOGDIR="${REPO}/logs_llama-wced"
+LOGDIR="${REPO}/logs"
 
-# ─── Data — SAME fixed subset file Run A used (do not regenerate) ────────────
+# ─── Data (the subset of Run A) ──────────────────────────────────────────────
 PRETRAIN_DATA="${REPO}/outputs/ablation_rope/pretrain_subset_5000.h5ad"
 DATA_DIR="${METHYLLAMA_DATA}/data_methyl_pretrain_type3_h5ad"
 PROBE_IDS_CSV="${DATA_DIR}/probe_ids_type3_pretrain.csv"
 
-# ─── Architecture — identical to Run A / production 6L recipe ────────────────
+# ─── Architecture (as in Run A) ──────────────────────────────────────────────
 HIDDEN_SIZE="${HIDDEN_SIZE:-256}"
 NUM_LAYERS="${NUM_LAYERS:-6}"
 NUM_HEADS="${NUM_HEADS:-4}"
@@ -70,7 +42,7 @@ ROPE_THETA="${ROPE_THETA:-10000.0}"
 N_SIN_BASIS="${N_SIN_BASIS:-48}"
 BASIS_SCALE="${BASIS_SCALE:-2.0}"
 
-# ─── WCED settings — identical to Run A ───────────────────────────────────────
+# ─── mWCED settings (as in Run A) ────────────────────────────────────────────
 SUBSET_K="${SUBSET_K:-49156}"
 INPUT_RATIO="${INPUT_RATIO:-0.5}"
 AGE_WEIGHT="${AGE_WEIGHT:-0.0}"
@@ -90,13 +62,13 @@ ACCUM="${ACCUM:-2}"
 PRETRAIN_EPOCHS="${PRETRAIN_EPOCHS:-150}"
 EARLY_STOP="${EARLY_STOP:-30}"
 
-# ─── Resume (optional) — set to continue a crashed/timed-out run ────────────
+# ─── Resume (optional) — set to continue an interrupted run ────────────
 RESUME_CHECKPOINT="${RESUME_CHECKPOINT:-}"
 
 # ─── WandB — same project as Run A, distinct run name ─────────────────────────
 WANDB_ENTITY="${WANDB_ENTITY:-}"
 WANDB_PROJECT="pretrain-ablation-rope"
-WANDB_RUN_NAME="ropeB-nogenomic-5k-${SLURM_JOB_ID}"
+WANDB_RUN_NAME="ropeB-nogenomic-5k-${SLURM_JOB_ID:-local}"
 
 OUTROOT="${REPO}/outputs/${WANDB_PROJECT}"
 OUTDIR="${OUTROOT}/${WANDB_RUN_NAME}"
@@ -114,7 +86,7 @@ fi
 echo "============================================================"
 echo "ROPE ABLATION — RUN B (arbitrary-order positions, no genomic rank)"
 echo "============================================================"
-echo "Job: ${SLURM_JOB_ID} | Host: $(hostname) | Time: $(date)"
+echo "Job: ${SLURM_JOB_ID:-local} | Host: $(hostname) | Time: $(date)"
 echo "Data:         ${PRETRAIN_DATA}  (fixed 5k subset -- SAME file as Run A)"
 echo "Genomic RoPE: DISABLED (wced_genomic_rank_path not passed)  <-- OFF for this run"
 echo "Model:        ${NUM_LAYERS}L x ${HIDDEN_SIZE}D x ${NUM_HEADS}H, FFN=${INTERMEDIATE_SIZE}"

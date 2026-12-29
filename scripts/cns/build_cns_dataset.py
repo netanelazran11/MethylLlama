@@ -1,5 +1,5 @@
 """
-build_cns_dataset.py  (CNS task, stage 1)
+build_cns_dataset.py  (CNS task)
 ==========================================
 Builds the shared input of the Capper CNS-tumour task for MethylLlama, MethylGPT and the raw-data baselines.
 
@@ -19,7 +19,7 @@ Outputs (outputs/cns/data/; hold beta values and are not part of the release)
   methylgpt_cns.parquet    sample_id, set, methylation_class, data (49,156 float32, NaN kept; MethylGPT maps NaN -> -2)
   build_summary.json       every check below with its result
 
-Design decisions (CNS plan, 2026-10-25)
+Design decisions (fixed before the analysis)
   - Reference control-tissue pairs (CONTR HEMI 11 of 13, CEBM 3 of 8) are NOT grouped into one fold: they are normal
     tissue of one region, not duplicates (no pair has cosine >= 0.9999); grouping would empty the class from training.
   - The 6 validation profiles that have a near-duplicate in the reference are flagged and excluded from the

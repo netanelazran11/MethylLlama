@@ -1,5 +1,5 @@
 """
-fig_cns_landscape.py  (CNS task, stage 5 - the tumour landscape in the representation)
+fig_cns_landscape.py  (CNS task: the tumour landscape in the representation)
 =====================================================================================
 One figure from embeddings that already exist (nothing is retrained):
 

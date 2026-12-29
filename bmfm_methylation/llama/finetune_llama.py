@@ -1,37 +1,25 @@
 #!/usr/bin/env python3
 """
-Fine-tuning script for MethylLlama — WCED pretrained encoder → age prediction.
+Fine-tuning of MethylLlama for age prediction from an mWCED-pretrained checkpoint.
 
-Mirrors finetune_wced.py but loads WCEDLlamaModule checkpoint instead of
-WCEDTrainingModule (no bmfm_targets dependency).
-
-Strategy (WCED-correct):
-  Keep the pretrained decoder as a reconstruction regularizer so the encoder
-  cannot forget its global methylation representation.
+Loads a WCEDLlamaModule checkpoint and trains an age head on the CLS representation.
+The pretrained decoder can be kept as a reconstruction regulariser (recon_weight > 0).
 
   Loss = age_MSE(CLS → head → age)
        + recon_weight × recon_MSE(CLS → decoder → all_betas)
 
 Pipeline:
-  Random 4k CpGs → MethylLlamaModel → CLS ─┬─► MLP head → age (primary)
-                                            └─► Decoder → all 8k betas (regularizer)
+  input CpGs → MethylLlamaModel → CLS ─┬─► MLP head → age (primary)
+                                        └─► decoder → withheld betas (optional regulariser)
 
 Usage:
-  python -m bmfm_methylation.llama_methyl.finetune_wced_llama \\
+  python -m bmfm_methylation.llama.finetune_llama \\
       data_path=/path/to/methylation.h5ad \\
       checkpoint_path=/path/to/wced_llama_pretrain.ckpt \\
       output_directory=./outputs/llama_finetune
-
-Key differences from finetune_wced.py (SCBert WCED):
-  1. Loads WCEDLlamaModule (not WCEDTrainingModule)
-  2. Encoder is MethylLlamaModel (no SCBertModel dependency)
-  3. No need to patch embeddings — architecture is built-in
-  4. CLS pooling via pooler_output (same as WCED SCBert)
 """
 
-# =============================================================================
-# Patch torch.load BEFORE any other imports
-# =============================================================================
+# Checkpoints store OmegaConf objects: load with weights_only=False (see bmfm_methylation/__init__.py).
 import torch
 import torch.serialization
 
@@ -41,7 +29,6 @@ def _patched_load(*args, **kwargs):
     return _orig_load(*args, **kwargs)
 torch.load = _patched_load
 torch.serialization.load = _patched_load
-# =============================================================================
 
 import logging
 import sys
@@ -376,7 +363,7 @@ class MethylationAgeRegressorLlama(pl.LightningModule):
         #   - Linear.bias:             biases are offsets, not magnitude weights
         # Only Linear.weight matrices should be decayed.
         #
-        # IMPORTANT: We iterate named_modules() not named_parameters() because
+        # named_modules() is iterated rather than named_parameters() because
         # age_head is an nn.Sequential — its LayerNorm weights are named "1.weight",
         # "5.weight" etc. (integer indices), so a string search for "norm" misses them.
         # Checking type(module).__name__ catches LayerNorm, RMSNorm, GroupNorm, etc.

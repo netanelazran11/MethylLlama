@@ -1,5 +1,5 @@
 """
-extract_sparse_llama.py  (CNS task, stage 3 - MethylLlama on sparse profiles)
+extract_sparse_llama.py  (CNS task: MethylLlama on sparse profiles)
 =============================================================================
 Frozen MethylLlama embeddings of the Capper profiles when each profile shows only the CpGs kept by the sparse
 masks (make_sparse_masks.py). The input path is the one extract_pretrain_cls.py uses for the full-panel
@@ -15,7 +15,7 @@ Checks (in summary.json; the script stops on the first three)
   - position_ids present (genomic RoPE active)
   - finite embeddings
   - first batch: trimmed vs padded to 49,157 (max |diff|), and the same batch run twice (max |diff|)
-  - level 100%: cosine and max |diff| against the existing cls_methylllama embeddings (gate: min cosine > 0.9999)
+  - level 100%: cosine and max |diff| against the existing cls_methylllama embeddings (check: min cosine > 0.9999)
 
 Outputs  outputs/cns/sparse/emb_llama/<L100 | L5_s0 | ...>/
   embeddings_cls.npy, embeddings_mean.npy, n_tokens.npy, metadata.csv, summary.json

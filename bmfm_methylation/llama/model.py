@@ -1,22 +1,22 @@
 """
 MethylLlama — LLaMA-style encoder for methylation (dual-field) data.
 
-Key improvements over SCBertModel (BERT):
+Design (relative to a BERT-style encoder):
   1. RMSNorm: ~40% cheaper than LayerNorm (no mean subtraction, just RMS scale)
   2. Pre-LN: normalize BEFORE sublayers → stable training from step 1
   3. SwiGLU MLP: SiLU(gate) * up → down (gated activation, more expressive)
   4. RoPE: relative position encoding inside attention heads,
-     NO absolute position embedding table (saves ~4M params for seq_len=8002)
+     no absolute position embedding table
   5. ScaleAdaptEncoder: trainable sinusoidal basis for beta [0,1]
      → finer resolution than 2-layer MLP; handles special tokens natively
 
-Interface — identical to SCBertModel (drop-in replacement):
+Interface:
   model(input_ids=[B,2,L], attention_mask=[B,L])
     → BaseModelOutputWithPoolingAndCrossAttentions
          .last_hidden_state: [B, L, D]
          .pooler_output:     [B, D]   (CLS after linear+tanh)
 
-Embedding fusion (built-in; no monkey-patching needed):
+Embedding fusion:
   h = cpg_scale * cpg_embed(cpg_ids) + ScaleAdapt(beta_values)
   (no additive position embedding — RoPE handles positions in attention)
 
@@ -25,10 +25,6 @@ ScaleAdaptEncoder special-token routing (zero_as_special_token=False):
                  -1 → idx 0 (MASK), -2 → idx 1 (CLS), -3 → idx 2 (SEP), -4 → idx 3 (PAD)
   beta >= 0   → sinusoidal basis: [sin(beta*f_k), cos(beta*f_k)] → Linear
                  beta=0 is real (unmethylated CpG, not a special token)
-
-Parameter count comparison (6 layers, 512D):
-  SCBertModel: ~23M (includes ~4M absolute pos embedding table for 8002 positions)
-  MethylLlama: ~19M (RoPE removes pos table; SwiGLU 3-matrix FFN similar to 2-matrix GELU)
 """
 
 import math
@@ -86,7 +82,6 @@ class MethylLlamaConfig:
     # = n_cpg_sites + 5 special tokens (UNK=0, SEP=1, PAD=2, CLS=3, MASK=4)
     # For 8000 CpGs: vocab_size = 8005
     # Must match the tokenizer created by create_methylation_multifield_tokenizer
-    # NOTE: max_position_embeddings=8002 in SCBert YAML is sequence length, not vocab!
     vocab_size: int = 8005
 
     # Rotary Position Embedding
@@ -569,14 +564,12 @@ class MethylLlamaPooler(nn.Module):
 
 
 # ---------------------------------------------------------------------------
-# Complete Model (SCBertModel-compatible interface)
+# Complete model
 # ---------------------------------------------------------------------------
 
 class MethylLlamaModel(nn.Module):
     """
     LLaMA-style encoder for methylation data.
-
-    Drop-in replacement for SCBertModel in WCED and MLM pipelines.
 
     Architecture:
         MethylLlamaEmbeddings → MethylLlamaEncoder (6× layers) → MethylLlamaPooler
@@ -666,7 +659,7 @@ def init_cpg_embeddings_from_dna(
     Args:
         model:      MethylLlamaModel (must be on CPU or have matching dtype)
         tokenizer:  MultiFieldTokenizer (must have "cpg_sites" sub-tokenizer)
-        npy_path:   Path to cpg_embeddings_bmfdna_21k.npy  [N, hidden_size]
+        npy_path:   Path to array of CpG embeddings [N, hidden_size] (.npy)
         ids_path:   Path to cpg_ids_order.txt              (N CpG names, one per line)
 
     Returns:

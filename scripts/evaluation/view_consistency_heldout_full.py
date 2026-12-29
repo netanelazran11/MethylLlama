@@ -1,7 +1,7 @@
 """
 view_consistency_heldout_full.py
 ==================================
-FINAL cross-view consistency evaluation for Fig. 2a/b: the ENTIRE held-out
+Cross-view consistency evaluation for Fig. 2a/b: the entire held-out
 partition of the pretraining corpus (16,912 profiles), not a subsample.
 
 Why the full partition
@@ -14,8 +14,8 @@ What is reported, per (condition, seed)
   pool "fully_measured" only profiles with >= 99% of the 49,156 CpGs measured.
                         All candidates then offer the same CpGs, so a profile cannot
                         be recognised by WHICH CpGs it has -- only by their values.
-  pool "n2000"          a fixed random 2,000-profile subset, for continuity with the
-                        first held-out run (job 46246524) and the AltuMAge analysis.
+  pool "n2000"          a fixed random 2,000-profile subset, matching the subsample size
+                        of the AltumAge analysis.
   For each pool: mean matched cosine, mean unmatched cosine, retrieval@1/5/10.
   The embeddings of both views are saved for every run BEFORE any statistic is computed,
   so any other pool or threshold can be evaluated later without encoding again.

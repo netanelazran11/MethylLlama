@@ -1,26 +1,18 @@
 """
-WCED Training Module for MethylLlama.
-
-Mirrors the WCED training module of the authors' earlier BMFM-RNA-based (SCBert) methylation
-model, which is not part of this release, but uses MethylLlamaModel instead of SCBertModel.
-
-Key simplifications vs the original:
-  - No monkey-patching: cpg_scale and ScaleAdaptEncoder are built into MethylLlamaEmbeddings
-  - No _patch_embeddings_add_stabilized() needed
-  - No post-hoc ScaleAdapt patch: encoder always uses sinusoidal beta encoder
+mWCED training module for MethylLlama (adapted from the WCED objective of BMFM-RNA; see NOTICE).
 
 Architecture:
-    Input:  Subset of CpGs (default 50% = 4000 of 8000)
+    Input:  random subset of the measured CpGs (default 50%)
     Encoder:  MethylLlamaModel → CLS embedding (pooler_output)
-    Decoder:  Linear(512→512→8000) + Sigmoid → predicted all-CpG betas
-    ProjectionHead: MLP(512→128) → L2-normalized projections
-    AgeHead: MLP(512→1) → age prediction (forces CLS to encode age)
+    Decoder:  MLP + sigmoid → predicted betas of all CpGs
+    ProjectionHead: MLP → L2-normalised projections
+    AgeHead: MLP → age (optional auxiliary term; off for the released checkpoint)
     Loss: Recon_MSE + λ_contrastive × InfoNCE + λ_age × Age_MSE
 
 Where:
     Recon_MSE = MSE on NON-input CpGs only (forces encoder to use all input to predict rest)
     InfoNCE = contrastive between two random 50% views of same sample (optional)
-    Age_MSE = auxiliary supervised age prediction (prevents CLS collapse)
+    Age_MSE = optional auxiliary age prediction
 """
 
 import logging
@@ -257,8 +249,8 @@ class WCEDLlamaModule(pl.LightningModule):
         (Bahrami et al. 2025, Eq. 7). Rationale: with cross-view negatives only,
         a model can score well by encoding *which CpG subset it saw* rather than
         *which sample it is*; same-view negatives share the subset, so that
-        shortcut no longer separates them. Default False preserves the original
-        objective used for the published checkpoint.
+        shortcut no longer separates them. Default False is the objective of the
+        released checkpoint.
         """
         B = z1.shape[0]
         labels = torch.arange(B, device=z1.device)

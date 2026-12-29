@@ -2,7 +2,7 @@
 
 The pilot of Supplementary Note 2 and Methods ("Contrastive-weight pilot"): what the InfoNCE term adds to
 withheld-CpG reconstruction. Four arms differing only in the InfoNCE weight λ (0, 0.01, 0.05, 0.2) were pretrained
-with seed 42 on a fixed subset of 9,000 training, 1,000 validation and 1,000 test profiles, with the production
+with seed 42 on a fixed subset of 9,000 training, 1,000 validation and 1,000 test profiles, with the released
 architecture, genomic-rank rotary encoding, view construction, optimiser and per-GPU batch of 32, but a reduced budget
 (20 epochs, 200 warm-up steps, effective batch 64). The last checkpoint of every arm was evaluated with the
 manuscript's own pipelines.
@@ -35,7 +35,7 @@ Run from the repository root with `configs/paths.sh` in place.
 | 5. Table and paired comparison with λ = 0 (bootstrap over query profiles, B = 2,000) | `python -m objective_pilot.summarize_pilot` | `pilot_summary/pilot_table.csv`, `pilot_verdict.json` |
 
 `pretrain_recon_only.py` is the entry point of step 2: it runs `bmfm_methylation/llama/pretrain_llama.py` with the
-module of `wced_llama_recon_only.py` in place of `WCEDLlamaModule`. Resources of the original runs: one L40S
+module of `wced_llama_recon_only.py` in place of `WCEDLlamaModule`. Resources of the manuscript runs: one L40S
 (48 GB) per arm for about 35 h; evaluation about 12 h per arm on the same GPU.
 
 ## What the manuscript reports

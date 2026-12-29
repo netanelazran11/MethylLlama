@@ -31,7 +31,6 @@ from sklearn.model_selection import StratifiedKFold
 import os
 DATA = os.environ.get("METHYLLAMA_DATA", "data")          # see configs/paths.example.sh
 REPO = os.environ.get("METHYLLAMA_REPO", ".")             # scripts run from the repository root
-METHYLGPT = os.environ.get("METHYLGPT_DIR", "MethylGPT")  # MethylGPT pipeline (comparison only)
 
 H5AD = Path(
     DATA + "/data_methyl_21k_h5ad/"

@@ -1,12 +1,12 @@
 """
-extract_external_gpt.py  (CNS task, stage 6 - MethylGPT on the external cohort)
+extract_external_gpt.py  (CNS task: MethylGPT on the external cohort)
 ===============================================================================
 Frozen MethylGPT-medium CLS of the GSE215240 profiles (build_external_cns.py), full profile: model build and
 encode_one of extract_sparse_gpt.py (imported unchanged: strict load, batch size 1, NaN -> -2, bf16).
 
-Gate before the cohort: the first 32 Capper profiles must match the existing cls_methylgpt embeddings
+Check before the cohort: the first 32 Capper profiles must match the existing cls_methylgpt embeddings
 (min cosine > 0.9999).
-Checks (the script stops on a failure): the gate; finite embeddings; no two bit-identical CLS rows.
+Checks (the script stops on a failure): the check above; finite embeddings; no two bit-identical CLS rows.
 Outputs  outputs/cns/external/emb_gpt/  embeddings_cls.npy, embeddings_mean.npy, n_measured_input.npy,
          metadata.csv, summary.json
 GPU, in the MethylGPT environment (methylgpt_env, configs/paths.sh), from the repository root:
@@ -50,7 +50,7 @@ def main():
     cos = (c32 * R).sum(1) / (np.linalg.norm(c32, axis=1) * np.linalg.norm(R, axis=1))
     S["gate_capper32"] = {"cos_min": float(cos.min()), "maxabs": float(np.abs(c32 - R).max())}
     if cos.min() <= 0.9999:
-        raise SystemExit(f"gate failed: {S['gate_capper32']}")
+        raise SystemExit(f"check failed: {S['gate_capper32']}")
 
     t0 = time.time()
     A = ad.read_h5ad(a.data)

@@ -10,14 +10,13 @@
 #SBATCH --output=logs/%x_%j.out
 #SBATCH --error=logs/%x_%j.err
 # SLURM partition is site-specific: add one if your cluster requires it.
-# Resources used for the manuscript run (authors' cluster): --partition=salmon --gres=gpu:l40s:1
+# Resources used for the manuscript run (authors' cluster): --gres=gpu:l40s:1
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Per-sample test predictions for one MethylLlama k-fold checkpoint, for a paired
 # subject-level bootstrap comparison against MethylGPT (extracted separately
 # with scripts/methylgpt/, same fixed 2,149-sample test set, joined by
-# real GSM sample ID). Inference-only, isolated script -- does not modify or
-# resubmit any training job.
+# real GSM sample ID). Inference only.
 #
 # Usage: FOLD=0 sbatch scripts/finetune/run_kfold_test_predictions.sh
 #   (submit once per fold: FOLD=0,1,2,3,4)
@@ -39,9 +38,8 @@ TEST_IDS="${REPO}/outputs/kfold_splits/test_ids.npy"
 DUP_CSV="${REPO}/dataset_fingerprint_outputs/duplicate_pairs.csv"
 OUTDIR="${REPO}/outputs/bootstrap_predictions/methyllama"
 
-# Best-val_medae checkpoint per fold -- verified this session (matches WandB
-# fold*-testeval runs exactly). See scripts/finetune/validate_kfold_test_predictions.py
-# for the recorded official metrics each of these must reproduce.
+# Best-val_medae checkpoint per fold. scripts/finetune/validate_kfold_test_predictions.py
+# holds the test metrics each must reproduce.
 declare -A CKPT=(
     # released fold checkpoints (scripts/download_checkpoint.sh); set CKPT_DIR for your own runs
     [0]="${CKPT_DIR:-${REPO}/checkpoints/finetuned_age}/fold0.ckpt"

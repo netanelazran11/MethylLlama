@@ -34,7 +34,6 @@ import scanpy as sc
 import os
 DATA = os.environ.get("METHYLLAMA_DATA", "data")          # see configs/paths.example.sh
 REPO = os.environ.get("METHYLLAMA_REPO", ".")             # scripts run from the repository root
-METHYLGPT = os.environ.get("METHYLGPT_DIR", "MethylGPT")  # MethylGPT pipeline (comparison only)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -200,7 +199,7 @@ def main():
     )
     parser.add_argument(
         "--output",
-        default="methylllama_demo_120samples.h5ad",
+        default="methylllama_demo_500samples.h5ad",
         help="Output path for demo h5ad",
     )
     parser.add_argument("--n_samples", type=int, default=120)

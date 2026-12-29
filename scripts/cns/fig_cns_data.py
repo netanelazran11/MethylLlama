@@ -1,5 +1,5 @@
 """
-fig_cns_data.py  (CNS task, stage 2 - figure data)
+fig_cns_data.py  (CNS task: figure data)
 ==================================================
 Builds one tidy CSV per figure panel from the frozen-representation results, so that every plotted point can be
 checked against a file. Drawing is done separately by fig_cns.py.

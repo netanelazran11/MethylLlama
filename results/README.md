@@ -150,7 +150,7 @@ Outputs of `objective_pilot/` (`objective_pilot/README.md`); the scripts write t
 |---|---|---|
 | `pilot_table.csv` | one row per arm (λ = 0, 0.01, 0.05, 0.2 at epoch 19, and the released checkpoint as pipeline check): cross-view and hard-negative retrieval, reconstruction, frozen probes, geometry | `objective_pilot/summarize_pilot.py` |
 | `pilot_verdict.json` | paired differences from λ = 0 with bootstrap CIs over query profiles (B = 2,000) and the decision rule fixed before the results | same |
-| `arms/<arm>/` | the per-arm files `summarize_pilot.py` reads: `view_consistency/per_run/{overlap,disjoint}_seed0.{json,npz}` (retrieval among the 16,912 held-out profiles), `hard_negative.json` and `hard_negative_queries.npz` (per query: hit and margin against 31 negatives), `reconstruction/` (summary and per-profile MSE, 5,000 held-out profiles), `frozen_probes/` (probe and geometry summary) | `objective_pilot/evaluate_pilot.sh`, `objective_pilot/hard_negative_eval.py` |
+| `arms/<arm>/` | the per-arm files `summarize_pilot.py` reads: `view_consistency/per_run/{overlap,disjoint}_seed0.json` and `disjoint_seed0.npz` (retrieval among the 16,912 held-out profiles), `hard_negative.json` and `hard_negative_queries.npz` (per query: hit and margin against 31 negatives), `reconstruction/` (summary and per-profile MSE, 5,000 held-out profiles), `frozen_probes/` (probe and geometry summary) | `objective_pilot/evaluate_pilot.sh`, `objective_pilot/hard_negative_eval.py` |
 
 `python -m objective_pilot.summarize_pilot --eval-root results/objective_pilot/arms` rebuilds both summary files
 from `arms/` exactly. Not included: the pilot checkpoints, the view embeddings and the reconstruction scatter

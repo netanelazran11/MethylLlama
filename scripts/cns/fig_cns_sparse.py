@@ -1,15 +1,15 @@
 """
-fig_cns_sparse.py  (CNS task, stage 5 - sparse-input figure)
+fig_cns_sparse.py  (CNS task: sparse-input figure)
 ============================================================
-Draws the sparse-input panels from the CSVs written by compare_sparse.py (nothing is recomputed here).
+Draws Supplementary Fig. S7 from the CSVs written by compare_sparse.py (nothing is recomputed here).
 
-  e  balanced accuracy against % of CpGs measured (log scale), Scenario A (head trained on full profiles, tested on
+  -  balanced accuracy against % of CpGs measured (log scale), Scenario A (head trained on full profiles, tested on
      sparse ones), full-data setting: MethylLlama, MethylGPT and the raw baselines with 95 % bootstrap CI bands;
      below it, MethylLlama minus MethylGPT and MethylLlama minus the best raw baseline, with CI bands and a zero line
      (filled markers = CI excludes zero)
-  f  self-retrieval: fraction of profiles whose sparse CLS has its own full-profile CLS as nearest neighbour among
+  -  self-retrieval: fraction of profiles whose sparse CLS has its own full-profile CLS as nearest neighbour among
      all 3,902 (comparable across models, unlike raw cosine); markers = mean over mask seeds, bars = seed range
-  g  Scenario B (head trained and tested at the same sparse level), full-data setting, 95 % CI
+  -  Scenario B (head trained and tested at the same sparse level), full-data setting, 95 % CI
 
 Outputs  outputs/cns/figures/{pdf,png,svg}/fig_cns_sparse.*, and the plotted rows in figures/data/
   python scripts/cns/fig_cns_sparse.py [--compare outputs/cns/sparse/compare_wideC_all]

@@ -10,14 +10,13 @@
 #SBATCH --output=logs/%x_%j.out
 #SBATCH --error=logs/%x_%j.err
 # SLURM partition is site-specific: add one if your cluster requires it.
-# Resources used for the manuscript run (authors' cluster): --partition=salmon --gres=gpu:l40s:1
+# Resources used for the manuscript run (authors' cluster): --gres=gpu:l40s:1
 
 # ─────────────────────────────────────────────────────────────────────────────
-# MethylLlama FINE-TUNED CLS extraction + representation analysis.
-# Sibling of run_pretrain_cls.sh — uses the IDENTICAL DATA / TOKENIZER /
-# GENOMIC_RANK as that script, so the pretrain-vs-finetune comparison uses the
-# same sample set and the same CpG site set; only the encoder weights differ
-# (pretrain vs fine-tuned fold4, the best-performing fold, test MedAE=3.144yr).
+# MethylLlama fine-tuned CLS extraction and representation analysis.
+# Uses the same data, tokenizer and genomic rank as run_full_analysis.sh, so the
+# pretrained and fine-tuned representations cover the same samples and CpGs; only
+# the encoder weights differ (fine-tuned fold 4, test MedAE 3.144 years).
 # ─────────────────────────────────────────────────────────────────────────────
 
 set -euo pipefail

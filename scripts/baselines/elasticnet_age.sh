@@ -5,9 +5,7 @@
 #SBATCH --time=03:00:00
 #SBATCH --mem=32G
 #SBATCH --cpus-per-task=8
-#SBATCH --gres=gpu:1
 # SLURM partition is site-specific: add one if your cluster requires it.
-# Resources used for the manuscript run (authors' cluster): --partition=catfish --gres=gpu:l4:1
 
 set -euo pipefail
 

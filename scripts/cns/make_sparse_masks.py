@@ -1,5 +1,5 @@
 """
-make_sparse_masks.py  (CNS task, stage 3 - sparse-input masks)
+make_sparse_masks.py  (CNS task: sparse-input masks)
 ==============================================================
 One fixed set of CpG masks for the sparse-input experiment, written once and read by every representation
 (MethylLlama, MethylGPT, raw), so that all of them see exactly the same CpGs of each profile.

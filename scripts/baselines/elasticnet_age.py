@@ -11,15 +11,8 @@ Hyperparameters are chosen by scikit-learn's own ElasticNetCV -- standard
 internal k-fold cross-validation with its default automatic alpha path, and
 l1_ratio taken verbatim from sklearn's own documented example grid
 (https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.ElasticNetCV.html).
-Deliberately NOT a hand-designed or iteratively-widened grid: after an earlier
-manual grid search (job 45888519) showed ElasticNet competitive with
-MethylLlama, widening that grid further to chase a "better" number would be
-exactly the kind of post-hoc baseline tuning that undermines a fair
-comparison. This runs the standard library tool once, with its own defaults,
-and reports whatever comes out -- better than MethylLlama, worse, or a tie.
-Matches AltumAge's own paper, which used "the built-in hyperparameter tuning
-from Python glmnet" (the R equivalent of ElasticNetCV) rather than a custom
-grid.
+No hand-tuned grid is used, as in AltumAge, which used the built-in
+hyperparameter tuning of glmnet.
 
 train+valid are pooled into one set for ElasticNetCV's internal CV (it does
 its own k-fold split, so a separate fixed validation set isn't needed). test

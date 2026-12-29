@@ -1,12 +1,12 @@
 """
-probe_external_sparse.py  (CNS task, stage 6 - sparse input on the external cohort)
+probe_external_sparse.py  (CNS task: sparse input on the external cohort)
 ===================================================================================
 Scenario A on GSE215240: the heads of probe_external.py (trained once on the 2,798 Capper reference profiles, full
 profiles) applied to the same external profiles seen at fewer CpGs. Masks: make_sparse_masks.py run on the external
 h5ad; embeddings: extract_sparse_llama.py / extract_sparse_gpt.py on those masks (scripts/cns/README.md, step 7). Raw
 baselines: CpGs outside the mask become NaN and take the training-part mean, as in probe_cns.features.
 
-C is read from external/probe/metrics.csv (the head is the same fit, so no inner CV is repeated). Gate (the script
+C is read from external/probe/metrics.csv (the head is the same fit, so no inner CV is repeated). Check (the script
 stops on a failure): at level 100 every representation must reproduce external/probe/pred_<rep>.csv exactly.
 
 Metric: balanced accuracy over the scoring groups. A level's value is the mean over mask seeds; its 95 % CI comes from
@@ -115,7 +115,7 @@ def main():
                 if lv == 100:
                     saved = pd.read_csv(Path(a.full_probe) / f"pred_{rep}.csv").y_pred.astype(str).to_numpy()
                     if not np.array_equal(pred, saved):
-                        raise SystemExit(f"gate failed: {rep} differs from pred_{rep}.csv at "
+                        raise SystemExit(f"check failed: {rep} differs from pred_{rep}.csv at "
                                          f"{(pred != saved).sum()} profiles")
                 ok = (to_group(pred)[scored] == truth[scored]).astype(float)
                 hits.append(ok)

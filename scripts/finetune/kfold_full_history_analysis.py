@@ -7,14 +7,16 @@ with an earlier single-split MethylGPT 21k reference run drawn as a reference li
 plots only (the manuscript's MethylGPT comparison is the five-fold benchmark in results/age_benchmark/).
 
 Produces:
-  - Pretrain curve (encoder recon loss / PCC) for the winning MethylLlama WCED run
+  - Pretrain curve (encoder recon loss / PCC) of the released MethylLlama checkpoint
   - Per-fold finetune curves (val MedAE/MAE/R2) for all 5 folds, overlaid
   - Final comparison figure: MethylLlama 5-fold test MedAE/MAE/R2 (mean +/- 95% CI) vs MethylGPT 21k
   - CSV tables for all of the above
 
+Reads the training histories of the authors' W&B runs listed below, so it runs only with
+access to that W&B project; the CSV files it wrote are shipped in results/age_benchmark/.
+
 Usage:
-  python \
-      scripts/finetune/kfold_full_history_analysis.py
+  python scripts/finetune/kfold_full_history_analysis.py
 """
 
 import os
@@ -37,22 +39,22 @@ OUT_DIR.mkdir(exist_ok=True)
 
 # ── Run registry ─────────────────────────────────────────────────────────────
 PRETRAIN_PROJECT = "pretrain-llama-wced"
-PRETRAIN_RUN = "iujgrcvs"          # llama-6L-all49k-r0.5-w0.05-genomic-45468861 (winning MethylLlama encoder)
+PRETRAIN_RUN = "iujgrcvs"          # llama-6L-all49k-r0.5-w0.05-genomic (released pretrained checkpoint)
 
 FINETUNE_PROJECT = "finetune-llama-small"
 FOLD_TRAIN_RUNS = {
-    0: "a154lzjy",   # methyllama-kfold-fold0-ep300-45586010 (note: first attempt 6s4ogdfo was a restart)
-    1: "aas23t9m",   # fold1-ep300-45586011
-    2: "vw5f9nh4",   # fold2-ep300-45586012
-    3: "vqogel6f",   # fold3-ep300-45586013
-    4: "6qt4ma56",   # fold4-ep300-45586014
+    0: "a154lzjy",   # methyllama-kfold-fold0-ep300
+    1: "aas23t9m",   # fold1-ep300
+    2: "vw5f9nh4",   # fold2-ep300
+    3: "vqogel6f",   # fold3-ep300
+    4: "6qt4ma56",   # fold4-ep300
 }
 FOLD_TESTEVAL_RUNS = {
     0: "tx88qk8j",   # fold0-testeval
     1: "ukklfbu4",   # fold1-testeval
     2: "uehgwttf",   # fold2-testeval
-    3: "acwfu618",   # fold3-testeval (standalone testeval_kfold.sh, job 45633084)
-    4: "7e1cb9bw",   # fold4-testeval (standalone testeval_kfold.sh, job 45633084)
+    3: "acwfu618",   # fold3-testeval (testeval_kfold.sh)
+    4: "7e1cb9bw",   # fold4-testeval (testeval_kfold.sh)
 }
 
 MethylGPT_BASELINE = {"medae": 3.839, "mae": 5.521, "r2": 0.9044}  # earlier single-split MethylGPT 21k run, best-val_medae ckpt (epoch 253); diagnostic plots only
@@ -88,7 +90,7 @@ def cached_history(run_id, project, keys, cache_name):
 # ─────────────────────────────────────────────────────────────────────────────
 
 def analyze_pretrain():
-    print("== Pretrain history (MethylLlama winning encoder) ==")
+    print("== Pretrain history (released MethylLlama checkpoint) ==")
     df = cached_history(
         PRETRAIN_RUN, PRETRAIN_PROJECT,
         ["epoch", "train/recon_loss", "train/pcc", "validation/loss", "validation/pcc"],

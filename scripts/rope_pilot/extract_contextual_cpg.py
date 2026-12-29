@@ -1,15 +1,13 @@
 """
-Extract CONTEXTUALIZED CpG embeddings (post-transformer) — for MethylGPT Fig 2.
+Extract contextualised CpG embeddings (encoder outputs, not the static token table).
 
-MethylGPT Fig 2 plots CpG embeddings that clustered by genomic context. Their
-embeddings are POST-transformer (contextualized), NOT the raw token table. Your
-earlier near-orthogonal result used the raw table — correct for that table, but
-not comparable to Fig 2. This extracts the contextualized version.
+These are comparable to the CpG embeddings MethylGPT reports clustering by genomic
+context, which are also taken after the transformer.
 
 Method: run the encoder over many samples with genomic ordering (input_ratio=1.0,
 so all CpGs present, sorted by genomic rank → sequence position i is the SAME CpG
 for every sample). Average last_hidden_state at each CpG position across samples
-→ one contextualized embedding per CpG. This is what Fig 2 UMAPs.
+→ one contextualised embedding per CpG.
 
 Outputs (--outdir, default outputs/ablation_rope/cpg_context/; the run scripts use cpg_context_A/B):
   contextual_cpg_emb.npy   mean contextualized CpG embedding [n_cpg, 256]

@@ -34,7 +34,6 @@ import pandas as pd
 import os
 DATA = os.environ.get("METHYLLAMA_DATA", "data")          # see configs/paths.example.sh
 REPO = os.environ.get("METHYLLAMA_REPO", ".")             # scripts run from the repository root
-METHYLGPT = os.environ.get("METHYLGPT_DIR", "MethylGPT")  # MethylGPT pipeline (comparison only)
 
 _DATA = DATA
 
@@ -50,7 +49,7 @@ def load_h5ad(path, label):
         adata = sc.read_h5ad(path)
     except Exception as e:
         print(f"  scanpy failed ({e}), using h5py...")
-        import h5py, anndata as ad
+        import h5py
         with h5py.File(path, "r") as f:
             X_grp = f["X"]
             if isinstance(X_grp, h5py.Dataset):
@@ -206,7 +205,7 @@ def main():
 
     if len(filter_only) > 0:
         filter_only_df = obs.loc[sorted(filter_only)]
-        print(f"\n  !! Samples age-filter removes but NOT in outliers.csv:")
+        print(f"\n  WARNING: samples age-filter removes but NOT in outliers.csv:")
         print(filter_only_df[["age_num","tissue_type","dataset"]].to_string())
 
     # ════════════════════════════════════════════════════════════════════════
@@ -250,13 +249,13 @@ def main():
     pairs_df.to_csv(pairs_path, index=False)
 
     print(f"\n  Total duplicate pairs found    : {len(pairs):,}")
-    print(f"  Both samples KEPT (problem!)   : {both_kept:,}")
+    print(f"  Both samples kept (problem)    : {both_kept:,}")
     print(f"  Both samples removed           : {both_removed:,}")
     print(f"  One kept, one removed (correct): {one_each:,}")
 
     if both_kept > 0:
         kept_dups = pairs_df[pairs_df["category"] == "both_kept"]
-        print(f"\n  !! DUPLICATES STILL IN KEPT SET ({both_kept:,} pairs):")
+        print(f"\n  WARNING: duplicates still in the kept set ({both_kept:,} pairs):")
         print(kept_dups[["id_a","id_b","cosine_sim","a_age","b_age",
                           "a_tissue","b_tissue"]].head(20).to_string())
         # Unique sample IDs that are duplicates in the kept set
@@ -278,7 +277,7 @@ def main():
     # Q3: Final verdict
     # ════════════════════════════════════════════════════════════════════════
     print(f"\n{'='*60}")
-    print("Q3: FINAL VERDICT")
+    print("Q3: SUMMARY")
     print(f"{'='*60}")
     print(f"\n  Negative-age samples in full 21k  : {len(neg):,}")
     print(f"  Would age filter catch them all?   : "

@@ -1,5 +1,5 @@
 """
-extract_cls_methylgpt.py  (CNS task, stage 3 - MethylGPT side)
+extract_cls_methylgpt.py  (CNS task: MethylGPT side)
 ==============================================================
 Frozen MethylGPT-medium sample embeddings for the Capper profiles, in the same order and format as
 extract_pretrain_cls.py writes for MethylLlama, so probe_cns.py treats both identically.

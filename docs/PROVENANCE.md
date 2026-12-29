@@ -77,7 +77,6 @@ New runs started with this repository are named `methyllama-kfold-fold<k>-…` a
 | `scripts/repr_analysis_v7b/run_cpg_context_ablation_runB.sh` | `scripts/rope_pilot/run_cpg_context_ablation_runB.sh` |
 | `scripts/repr_analysis_v7b/run_finetune_cls.sh` | `scripts/evaluation/run_finetune_cls.sh` |
 | `scripts/repr_analysis_v7b/run_full_analysis.sh` | `scripts/evaluation/run_full_analysis.sh` |
-| `scripts/repr_analysis_v7b/run_pretrain_cls.sh` | `scripts/evaluation/run_pretrain_cls.sh` |
 | `scripts/repr_analysis_v7b/run_reconstruction_withheld_full.sh` | `scripts/evaluation/run_reconstruction_withheld.sh` |
 | `scripts/repr_analysis_v7b/run_view_consistency_heldout_full.sh` | `scripts/evaluation/run_view_consistency_heldout_full.sh` |
 | `scripts/repr_analysis_v7b/two_view_consistency.py` | `scripts/evaluation/two_view_consistency.py` |
@@ -86,7 +85,6 @@ New runs started with this repository are named `methyllama-kfold-fold<k>-…` a
 | `scripts/repr_analysis_v7b/visualize_cls.py` | `scripts/evaluation/visualize_cls.py` |
 | `scripts/repr_analysis_v7b/within_tissue_study_structure.py` | `scripts/evaluation/within_tissue_study_structure.py` |
 | `scripts/utils/analyze_full_dataset.py` | `scripts/data/analyze_full_dataset.py` |
-| `scripts/utils/compare_splits_21k.py` | `scripts/data/compare_splits_21k.py` |
 | `scripts/utils/create_kfold_splits.py` | `scripts/data/create_kfold_splits.py` |
 | `scripts/utils/create_pretrain_subset_h5ad.py` | `scripts/rope_pilot/create_pretrain_subset_h5ad.py` |
 | `scripts/utils/data_structure_audit.py` | `scripts/data/data_structure_audit.py` |
@@ -96,9 +94,6 @@ New runs started with this repository are named `methyllama-kfold-fold<k>-…` a
 | `scripts/utils/sort_probes_genomic.py` | `scripts/data/sort_probes_genomic.py` |
 | `scripts/utils/sort_probes_genomic.sh` | `scripts/data/sort_probes_genomic.sh` |
 | `scripts/utils/tcga_same_participant_check.py` | `scripts/data/tcga_same_participant_check.py` |
-| `scripts/utils/verify_21k_comparison.py` | `scripts/data/verify_21k_comparison.py` |
-| `scripts/utils/verify_elasticnet_test_set.py` | `scripts/baselines/verify_elasticnet_test_set.py` |
-| `scripts/utils/verify_elasticnet_test_set.sh` | `scripts/baselines/verify_elasticnet_test_set.sh` |
 
 New in this release (no counterpart in the work repository):
 `scripts/evaluation/reconstruction_paired_bootstrap.py` writes `paired_bootstrap_ci.json`, which was
@@ -184,6 +179,4 @@ Runs of 2026-10-18 to 2026-10-21. The original package was `ablation_infonce/`; 
 with cluster paths replaced by `configs/paths.sh` and the released files; computation unchanged. The pilot's
 reconstruction evaluation used the 5,000-profile version of `reconstruction_withheld_eval.py`
 (`scripts/repr_analysis_v7b/` at the time), shipped as `objective_pilot/reconstruction_withheld_subset.py`.
-W&B project `pretrain-llama-infonce-pilot`, runs `pilot-lam<λ>_seed42-<job>`. The module also
-supports a full-corpus reconstruction-only run (`WCEDLlamaReconOnlyModule`), which was not run. An age
-fine-tuning of the pilot models is not reported in the manuscript and is not included.
+W&B project `pretrain-llama-infonce-pilot`, runs `pilot-lam<λ>_seed42-<job>`.

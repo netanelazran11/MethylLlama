@@ -1,8 +1,8 @@
 """
-compare_sparse.py  (CNS task, stage 5 - sparse-input comparison)
+compare_sparse.py  (CNS task: sparse-input comparison)
 ================================================================
 Turns the per-profile predictions of probe_sparse.py into the comparison of the sparse-input experiment and checks
-the criteria fixed before running (CNS plan, "Sparse-input experiment"):
+the criteria fixed before running (Methods):
   1. MethylLlama above MethylGPT at every level <= 20 %, 95 % CI of the difference excluding zero.
   2. MethylLlama above the best raw baseline at the same level, at 5 % and 1 %, 95 % CI excluding zero.
   3. Otherwise: report no advantage.

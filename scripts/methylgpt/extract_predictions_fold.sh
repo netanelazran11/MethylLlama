@@ -9,7 +9,7 @@
 #SBATCH --output=logs/%x_%j.out
 #SBATCH --error=logs/%x_%j.err
 # SLURM partition is site-specific: add one if your cluster requires it.
-# Resources used for the manuscript run (authors' cluster): --partition=salmon --gres=gpu:l40s:1
+# Resources used for the manuscript run (authors' cluster): --gres=gpu:l40s:1
 
 set -euo pipefail
 

@@ -1,5 +1,5 @@
 """
-probe_external.py  (CNS task, stage 6 - external test on GSE215240)
+probe_external.py  (CNS task: external test on GSE215240)
 ===================================================================
 The probe of probe_cns.py (features() and fit_predict() imported unchanged: same head, C grid, 1-NN) trained once
 on all 2,798 Capper reference profiles and applied to the external cohort (build_external_cns.py): another

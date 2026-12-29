@@ -5,10 +5,8 @@ This module follows the BMFM DataModule pattern for loading methylation data
 from h5ad files and preparing it for training.
 """
 
-# =============================================================================
-# CRITICAL: Patch torch.load FIRST - before ANY other imports
-# This is needed for DataLoader worker subprocesses in PyTorch 2.6+
-# =============================================================================
+# Checkpoints store OmegaConf objects: load with weights_only=False, also in DataLoader workers
+# (see bmfm_methylation/__init__.py).
 import torch
 import torch.serialization
 
@@ -19,7 +17,6 @@ def _patched_torch_load(*args, **kwargs):
 
 torch.load = _patched_torch_load
 torch.serialization.load = _patched_torch_load
-# =============================================================================
 
 import logging
 from pathlib import Path
@@ -449,7 +446,7 @@ class MethylationDataModule(pl.LightningDataModule):
         ] = "sequence_classification",
         use_subset_collator: bool = True,
         subset_k: int = 2048,
-        fixed_subset: bool = True,  # NEW: Use fixed CpG subset (not random)
+        fixed_subset: bool = True,  # fixed CpG subset (not random)
         fixed_subset_seed: int = 42,  # Seed for selecting fixed subset
         use_wced_collator: bool = False,  # Use WCEDCollator (provides all_betas + input_mask)
         wced_input_ratio: float = 0.5,    # Fraction of vocab per view (matches pretraining)
@@ -743,7 +740,7 @@ class MethylationCollator:
 
     Subset selection modes:
     - fixed_subset=True (default): Select K CpGs ONCE at init, use same for all samples
-    - fixed_subset=False: Random K CpGs per sample (original Option-B behavior)
+    - fixed_subset=False: random K CpGs per sample
 
     Fixed subset is selected by taking the first K CpG sites (sorted by name).
     This ensures reproducibility and allows the model to learn CpG-age associations.
@@ -758,7 +755,7 @@ class MethylationCollator:
         cls_beta: float = -2.0,
         pad_beta: float = -3.0,
         mask_beta: float = -1.0,
-        fixed_subset: bool = True,  # NEW: use fixed subset by default
+        fixed_subset: bool = True,  # fixed subset by default
         fixed_subset_seed: int = 42,  # Seed for selecting fixed subset
     ):
         self.tokenizer = tokenizer
@@ -799,7 +796,7 @@ class MethylationCollator:
         else:
             self.fixed_cpg_indices = None
             self.fixed_cpg_ids = None
-            logger.info(f"Using RANDOM subset of {self.k} CpGs per sample (Option-B)")
+            logger.info(f"Using a random subset of {self.k} CpGs per sample")
 
     def _token_to_id(self, token: str) -> int:
         return self.vocab.get(token, self.unk_id)
@@ -831,7 +828,7 @@ class MethylationCollator:
                 valid_positions = valid_mask[self.fixed_cpg_indices]
                 ids = [self.cls_id] + [self.fixed_cpg_ids[j] for j in range(len(self.fixed_cpg_indices)) if valid_positions[j]]
             else:
-                # RANDOM SUBSET: Original Option-B behavior
+                # Random subset of K CpGs per sample
                 candidate = np.where(valid_mask)[0]
                 if len(candidate) == 0:
                     subset_idx = np.array([], dtype=int)
@@ -915,8 +912,8 @@ class WCEDCollator:
         # Disjoint views (scConcept-style, Bahrami et al. 2025): the two views
         # partition the valid CpGs instead of being drawn independently, so they
         # share no site. Makes cross-view alignment strictly harder because no
-        # information is shared through the input itself. Default False keeps the
-        # original independent-draw behaviour used for the published checkpoint.
+        # information is shared through the input itself. Default False (independent
+        # draws) is the setting of the released checkpoint.
         self.disjoint_views = disjoint_views
         self._call_count = 0
 
@@ -1059,7 +1056,7 @@ class WCEDCollator:
 
             # View 1: Random subset of valid CpGs.
             # If genomic_rank is set, sort by genomic position so RoPE encodes
-            # chromosomal proximity. Otherwise random order (original behaviour).
+            # chromosomal proximity. Otherwise random order.
             indices_v1 = rng.choice(valid_indices, size=n_input, replace=False)
             if self.genomic_rank is not None:
                 indices_v1 = indices_v1[np.argsort(self.genomic_rank[indices_v1])]

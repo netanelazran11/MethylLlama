@@ -1,6 +1,5 @@
 #!/bin/bash -l
 #SBATCH --job-name=sort-cpg-genomic
-#SBATCH --gres=gpu:1
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
@@ -9,13 +8,12 @@
 #SBATCH --output=logs/%x_%j.out
 #SBATCH --error=logs/%x_%j.err
 # SLURM partition is site-specific: add one if your cluster requires it.
-# Resources used for the manuscript run (authors' cluster): --partition=catfish --gres=gpu:l4:1
 
 set -euo pipefail
 
 REPO="${METHYLLAMA_REPO:-${SLURM_SUBMIT_DIR:-$(pwd)}}"
 source "${REPO}/configs/paths.sh" || { echo "ERROR: create configs/paths.sh from configs/paths.example.sh and run from the repository root"; exit 1; }
-mkdir -p "${REPO}/logs_llama-wced"
+mkdir -p "${REPO}/logs"
 cd "${REPO}"
 methyllama_env   # environment setup, defined in configs/paths.sh
 export PYTHONPATH="${REPO}:${PYTHONPATH:-}"
@@ -26,7 +24,7 @@ OUTDIR="${REPO}/resources"
 
 echo "============================================================"
 echo " CpG Genomic Sort"
-echo " Job : ${SLURM_JOB_ID}  Host: $(hostname)  Time: $(date)"
+echo " Job : ${SLURM_JOB_ID:-local}  Host: $(hostname)  Time: $(date)"
 echo "============================================================"
 echo " Manifest  : ${MANIFEST}"
 echo " Probe IDs : ${PROBE_IDS}"

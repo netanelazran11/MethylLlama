@@ -10,7 +10,7 @@
 #SBATCH --output=logs/%x_%j.out
 #SBATCH --error=logs/%x_%j.err
 # SLURM partition is site-specific: add one if your cluster requires it.
-# Resources used for the manuscript run (authors' cluster): --partition=salmon --gres=gpu:l40s:1
+# Resources used for the manuscript run (authors' cluster): --gres=gpu:l40s:1
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Genomic RoPE ablation — contextualized CpG extraction for RUN B (no genomic).
@@ -18,19 +18,16 @@
 # feed_position_ids=false: --genomic_rank is still used to fix a consistent
 # CpG order across samples (needed so "sequence position p = same CpG for
 # every sample" holds, required for correct averaging), but the resulting
-# position_ids are discarded before calling the encoder. Run B never saw
-# genomic-rank position_ids during training (position_ids=None -> sequential
-# fallback) -- feeding it real genomic ranks now would hand it
-# out-of-distribution position values it never learned to interpret, which
-# would invalidate the comparison. See extract_contextual_cpg.py's
-# --feed_position_ids docstring for the full reasoning.
+# position_ids are not passed to the encoder, matching how Run B was trained
+# (sequential positions). See --feed_position_ids in extract_contextual_cpg.py.
 # ─────────────────────────────────────────────────────────────────────────────
 
 set -euo pipefail
 
 REPO="${METHYLLAMA_REPO:-${SLURM_SUBMIT_DIR:-$(pwd)}}"
 source "${REPO}/configs/paths.sh" || { echo "ERROR: create configs/paths.sh from configs/paths.example.sh and run from the repository root"; exit 1; }
-CKPT="${REPO}/outputs/pretrain-ablation-rope/ropeB-nogenomic-5k-45763963/checkpoints/epoch=72-recon=0.1585-pcc=0.9017.ckpt"
+# Default: the Run B checkpoint of the manuscript (best validation epoch); set CKPT for a re-run.
+CKPT="${CKPT:-${REPO}/outputs/pretrain-ablation-rope/ropeB-nogenomic-5k-45763963/checkpoints/epoch=72-recon=0.1585-pcc=0.9017.ckpt}"
 DATA="${REPO}/outputs/ablation_rope/pretrain_subset_5000.h5ad"
 TOKENIZER="${REPO}/tokenizer"
 GENOMIC_RANK="${REPO}/resources/cpg_genomic_rank.npy"

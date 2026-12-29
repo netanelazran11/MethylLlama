@@ -10,7 +10,7 @@
 #SBATCH --output=logs/%x_%j.out
 #SBATCH --error=logs/%x_%j.err
 # SLURM partition is site-specific: add one if your cluster requires it.
-# Resources used for the manuscript run (authors' cluster): --partition=goldfish --gres=gpu:h200:1
+# Resources used for the manuscript run (authors' cluster): --gres=gpu:h200:1
 
 set -euo pipefail
 
@@ -22,7 +22,7 @@ set -euo pipefail
 #   (submit once per fold: FOLD=0,1,2,3,4)
 #
 # Architecture: identical to MethylLlama (6L × 256D × 4H, Genomic RoPE, head=256→128→1, dropout=0.1)
-# Purpose: prove result stability and get confidence intervals on val and test metrics.
+# Five-fold cross-validation; each fold reports validation and test metrics.
 # ─────────────────────────────────────────────────────────────────────────────
 
 FOLD="${FOLD:?ERROR: set FOLD=0..4}"
@@ -33,7 +33,7 @@ source "${REPO}/configs/paths.sh" || { echo "ERROR: create configs/paths.sh from
 # The duplicate pairs written by scripts/data/analyze_full_dataset.py; without them the data module
 # only warns and trains on a different (non-deduplicated) set, so stop here instead.
 [ -f "${REPO}/dataset_fingerprint_outputs/duplicate_pairs.csv" ] || { echo "ERROR: ${REPO}/dataset_fingerprint_outputs/duplicate_pairs.csv not found; run scripts/data/analyze_full_dataset.py first"; exit 1; }
-LOGDIR="${REPO}/logs_llama-wced"
+LOGDIR="${REPO}/logs"
 
 DATA="${METHYLLAMA_DATA}/data_methyl_21k_h5ad/altumage_21k_3way.h5ad"
 KFOLD_DIR="${REPO}/outputs/kfold_splits"
@@ -63,7 +63,7 @@ LOSS_TYPE="${LOSS_TYPE:-huber}"
 # ─── WandB ───────────────────────────────────────────────────────────────────
 WANDB_ENTITY="${WANDB_ENTITY:-}"
 WANDB_PROJECT="finetune-llama-small"
-WANDB_RUN_NAME="methyllama-kfold-fold${FOLD}-ep${FINETUNE_EPOCHS}-${SLURM_JOB_ID}"
+WANDB_RUN_NAME="methyllama-kfold-fold${FOLD}-ep${FINETUNE_EPOCHS}-${SLURM_JOB_ID:-local}"
 WANDB_GROUP="methyllama-kfold-5fold"
 
 OUTROOT="${REPO}/outputs/${WANDB_PROJECT}"
@@ -74,7 +74,7 @@ mkdir -p "${LOGDIR}" "${OUTDIR}"
 echo "============================================================"
 echo "METHYLLAMA — K-FOLD CV (fold ${FOLD} / ${N_FOLDS:-5})"
 echo "============================================================"
-echo "Job: ${SLURM_JOB_ID} | Host: $(hostname) | Time: $(date)"
+echo "Job: ${SLURM_JOB_ID:-local} | Host: $(hostname) | Time: $(date)"
 echo "Fold       : ${FOLD}"
 echo "Train IDs  : ${FOLD_TRAIN_NPY}"
 echo "Val IDs    : ${FOLD_VAL_NPY}"

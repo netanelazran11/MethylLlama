@@ -10,26 +10,17 @@
 #SBATCH --output=logs/%x_%j.out
 #SBATCH --error=logs/%x_%j.err
 # SLURM partition is site-specific: add one if your cluster requires it.
-# Resources used for the manuscript run (authors' cluster): --partition=goldfish --gres=gpu:h200:1
+# Resources used for the manuscript run (authors' cluster): --gres=gpu:h200:1
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Random-init baseline for the CURRENT MethylLlama architecture (Experiment A1, MethylLlama re-run).
+# Random-initialisation control for fold 0: the MethylLlama architecture (6L, 256D, 4H,
+# genomic-rank RoPE) trained from scratch, to measure what mWCED pretraining contributes.
 #
-# PURPOSE: quantify how much WCED pretraining contributes on top of the MethylLlama
-# architecture itself (6L, 256D, 4H, Genomic RoPE), vs the same architecture
-# trained from scratch. The earlier A1 result (V4b, no RoPE) showed only a
-# small pretrain-vs-scratch gap (MedAE 3.63 vs 3.75yr) — this re-runs the same
-# idea on the architecture that actually won the k-fold benchmark, on the
-# SAME 21k fold-0 split and fixed test set used there, for direct comparison
-# against fold 0's pretrained result (test MedAE=3.125yr, MAE=4.440, R²=0.9321).
-#
-# DESIGN: identical to finetune_kfold.sh (fold 0) in every way
-# except encoder initialization:
-#   fold 0 (pretrained) → init_mode=pretrained (WCED ep85 checkpoint)
-#   this script         → init_mode=random     (fresh MethylLlamaModel)
-# Same data, same fold-0 split, same fixed test set, same head (128/0.1),
-# same Genomic RoPE, same hyperparameters, same epoch/early-stop budget.
-# Differences (intentional, mirrors the original A1 script):
+# Identical to finetune_kfold.sh (fold 0) except for the encoder initialisation:
+#   finetune_kfold.sh → init_mode=pretrained (mWCED checkpoint)
+#   this script       → init_mode=random     (fresh MethylLlamaModel)
+# Same data, fold-0 split, test set, head, hyperparameters and epoch/early-stop budget.
+# Differences:
 #   1. No checkpoint_path — init_mode=random builds a fresh encoder
 #   2. CpG embeddings NOT frozen (randomly initialised, must learn)
 #   3. FREEZE_ENCODER=false, UNFREEZE_EPOCH=0 — nothing pretrained to protect
@@ -44,7 +35,7 @@ source "${REPO}/configs/paths.sh" || { echo "ERROR: create configs/paths.sh from
 # The duplicate pairs written by scripts/data/analyze_full_dataset.py; without them the data module
 # only warns and trains on a different (non-deduplicated) set, so stop here instead.
 [ -f "${REPO}/dataset_fingerprint_outputs/duplicate_pairs.csv" ] || { echo "ERROR: ${REPO}/dataset_fingerprint_outputs/duplicate_pairs.csv not found; run scripts/data/analyze_full_dataset.py first"; exit 1; }
-LOGDIR="${REPO}/logs_llama-wced"
+LOGDIR="${REPO}/logs"
 
 DATA="${METHYLLAMA_DATA}/data_methyl_21k_h5ad/altumage_21k_3way.h5ad"
 KFOLD_DIR="${REPO}/outputs/kfold_splits"
@@ -89,7 +80,7 @@ N_SIN_BASIS=48
 # ─── WandB ───────────────────────────────────────────────────────────────────
 WANDB_ENTITY="${WANDB_ENTITY:-}"
 WANDB_PROJECT="finetune-llama-small"
-WANDB_RUN_NAME="methyllama-random-init-fold${FOLD}-ep${FINETUNE_EPOCHS}-${SLURM_JOB_ID}"
+WANDB_RUN_NAME="methyllama-random-init-fold${FOLD}-ep${FINETUNE_EPOCHS}-${SLURM_JOB_ID:-local}"
 
 OUTROOT="${REPO}/outputs/${WANDB_PROJECT}"
 OUTDIR="${OUTROOT}/${WANDB_RUN_NAME}"
@@ -97,9 +88,9 @@ OUTDIR="${OUTROOT}/${WANDB_RUN_NAME}"
 mkdir -p "${LOGDIR}" "${OUTDIR}"
 
 echo "============================================================"
-echo "MethylLlama RANDOM-INIT BASELINE (Experiment A1, re-run on MethylLlama arch)"
+echo "MethylLlama random-initialisation control (fold 0)"
 echo "============================================================"
-echo "Job: ${SLURM_JOB_ID} | Host: $(hostname) | Time: $(date)"
+echo "Job: ${SLURM_JOB_ID:-local} | Host: $(hostname) | Time: $(date)"
 echo "init_mode: random (no WCED pretraining)"
 echo "Architecture: ${HIDDEN_SIZE}D × ${NUM_LAYERS}L × ${NUM_HEADS}H, FFN=${INTERMEDIATE_SIZE}"
 echo "Fold: ${FOLD} | Train IDs: ${FOLD_TRAIN_NPY} | Val IDs: ${FOLD_VAL_NPY}"

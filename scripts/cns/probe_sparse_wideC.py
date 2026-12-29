@@ -1,13 +1,12 @@
 """
-probe_sparse_wideC.py  (CNS task, stage 3 - Scenario B with a wider C grid)
+probe_sparse_wideC.py  (CNS task: Scenario B with a wider C grid)
 ===========================================================================
-In Scenario B the inner CV picked the top of the C grid (100) for most folds, for MethylLlama and the raw baselines
-alike, so the head may be under-fitted at the edge. This runs probe_sparse.py unchanged except for the grid, extended
-by two values (1e3, 1e4), and writes to a separate root so the original results stay as they are.
+Scenario B with the C grid of probe_sparse.py extended by 1e3 and 1e4 (the inner CV otherwise selects the edge of
+the grid, C = 100, for most folds). Everything else is probe_sparse.py.
 
 Outputs  outputs/cns/sparse/probe_wideC/<A|B>/<rep>/<tag>/  (same files as probe_sparse.py)
 For compare_sparse.py the root needs Scenario A beside it:  ln -s ../probe/A outputs/cns/sparse/probe_wideC/A
-  python scripts/cns/probe_sparse_wideC.py --scenario B --levels 20,10,5,2,1 --seeds 0,1,2 --reps ...
+  python scripts/cns/probe_sparse_wideC.py --scenario B --levels 50,20,10,5,2,1,0.5 --seeds 0,1,2 --reps ...
 """
 import sys
 from pathlib import Path

@@ -406,7 +406,6 @@ class methyGPT_Age_Model(pl.LightningModule):
             ecs_threshold=model_args["ecs_thres"],
             explicit_zero_prob=False,
             use_fast_transformer=model_args["fast_transformer"],
-            # use_fast_transformer=False,
             pre_norm=model_args["pre_norm"],
         )
 

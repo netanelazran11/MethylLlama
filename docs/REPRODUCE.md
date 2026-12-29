@@ -89,7 +89,8 @@ The MethylGPT comparison and the MethylGPT embeddings of the CNS analysis also n
 | Step | Script | Output |
 |---|---|---|
 | Fine-tuning, five folds | `scripts/finetune/launch_kfold.sh` (→ `finetune_kfold.sh`), `testeval_kfold.sh` | `outputs/finetune-llama-small/` |
-| Random-initialisation control | `scripts/finetune/finetune_random_init.sh`, `testeval_random_init.sh` | |
+| Random-initialisation control | `scripts/finetune/finetune_random_init.sh`, `testeval_random_init.sh` | `outputs/finetune-llama-small/methyllama-random-init-fold0-*` |
+| Training histories (Supplementary Fig. S4b) | `scripts/finetune/kfold_full_history_analysis.py` (reads the authors' W&B runs; its CSV outputs are shipped in `results/age_benchmark/`) | `kfold_full_history_analysis/` |
 | Per-sample test predictions | `scripts/finetune/run_kfold_test_predictions.sh`, `validate_kfold_test_predictions.py` | `outputs/bootstrap_predictions/` |
 | ElasticNetCV | `scripts/baselines/elasticnet_age.sh` | `outputs/baselines/` |
 | MethylGPT fine-tuning and test predictions | `scripts/methylgpt/` (see its README) | `outputs/bootstrap_predictions/methylgpt/` |
@@ -101,8 +102,7 @@ The MethylGPT comparison fine-tunes the released MethylGPT checkpoint (encoder a
 trained) with MethylGPT's fine-tuning code on the same samples and folds (`scripts/methylgpt/`);
 `scripts/evaluation/paired_bootstrap_comparison.py` refuses to run unless both models predict the
 same 2,149 test profiles with identical ages, and `scripts/methylgpt/validate_kfold_predictions.py`
-checks the MethylGPT fold files. `scripts/data/compare_splits_21k.py` and `verify_21k_comparison.py`
-are the corresponding checks made for an earlier single-split MethylGPT run.
+checks the MethylGPT fold files.
 
 ## Representations (Figs. 2–3, Supplementary Figs. S1–S3)
 
@@ -146,6 +146,9 @@ values, into `figures/paper/`.
 | Supplementary Fig. S2 | `scripts/figures/figS_panel_independence.py` | `figS_panel_independence` |
 | Supplementary Fig. S3 | `scripts/figures/figS_finetuning_effect.py` | `figS_finetuning_effect` |
 | Figs. 5–6, Supplementary Figs. S5–S8 | `scripts/cns/fig_cns_*.py` (from the outputs of the CNS pipeline, [`scripts/cns/README.md`](../scripts/cns/README.md) step 13) | plotted values in `results/cns/figure_data/` |
+
+Output names follow the figure files of the manuscript source, so some differ from the figure numbers
+(for example `figS5_age_benchmark` is Supplementary Fig. S4).
 
 ## Encoding check
 

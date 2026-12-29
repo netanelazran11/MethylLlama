@@ -14,7 +14,7 @@ import pandas as pd
 from sklearn.neighbors import NearestNeighbors
 
 sys.path.insert(0, str(Path(__file__).parent))
-from common_style import COL_ENET, COL_GPT, COL_LLAMA, apply_style, panel_label, save
+from common_style import COL_ENET, COL_LLAMA, apply_style, panel_label, save
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 

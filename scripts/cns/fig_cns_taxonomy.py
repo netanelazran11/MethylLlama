@@ -1,5 +1,5 @@
 """
-fig_cns_taxonomy.py  (CNS task, stage 5 - the label space)
+fig_cns_taxonomy.py  (CNS task: the label space)
 ==========================================================
 The 91 Capper methylation classes (left, one row each, ordered by category and then by number of profiles) joined to
 the 14 tumour categories used in fig_cns_landscape.py (right; WHO CNS5 chapters, mapping CATEGORY / HGNET there).

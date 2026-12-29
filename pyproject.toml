@@ -5,9 +5,15 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "methyllama"
 version = "1.0.0"
-description = "MethylLlama: a foundation model for DNA methylation profiles, pretrained with the Whole-CpG Encoder-Decoder (WCED)"
+description = "MethylLlama: self-supervised foundation modelling of human DNA methylation profiles"
 readme = "README.md"
 license = { text = "Apache-2.0" }
+authors = [
+    { name = "Netanel Azran" },
+    { name = "Michal Rosen-Zvi" },
+    { name = "Benjamin Yakir" },
+    { name = "Michael M. Danziger" },
+]
 requires-python = ">=3.10,<3.14"
 # Ranges admit the versions the manuscript ran with (requirements-lock.txt has the exact set).
 dependencies = [
@@ -26,6 +32,11 @@ dependencies = [
     "hydra-core>=1.3",
     "omegaconf>=2.3",
 ]
+
+[project.urls]
+Repository = "https://github.com/netanelazran11/MethylLlama"
+Weights = "https://huggingface.co/netanelazran1/MethylLlama"
+DOI = "https://doi.org/10.5281/zenodo.24342984"
 
 [project.optional-dependencies]
 # figures and analyses in scripts/

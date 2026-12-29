@@ -15,7 +15,7 @@ Score: hit = cos(pos) > max cos(neg); margin = cos(pos) - max cos(neg).
 
 Fairness rules:
   * queries need non-missing study AND tissue; a pool keyed on a field uses only negatives with
-    that field present (the old script pooled all missing-tissue profiles as one "tissue")
+    that field present (missing values never form a pool of their own)
   * never a negative: exact/near duplicates (heldout vs heldout) or a known same individual
     (same study and same PATIENT_ID); "profile", not "person", since IDs exist for ~20 %
   * negatives are drawn once per (pool, draw) and reused for every view condition, so overlap

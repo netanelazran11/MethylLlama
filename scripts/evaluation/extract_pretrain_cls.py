@@ -1,10 +1,8 @@
 """
-MethylLlama pretrain CLS extraction + representation analysis  (genomic-RoPE correct).
+MethylLlama pretrained CLS extraction and representation analysis.
 
-Targets the CURRENT 6L Genomic-RoPE pretrain checkpoint (ep85). Fixes the bug in
-an earlier probing script, which built the collator
-WITHOUT genomic_rank_path and called the encoder WITHOUT position_ids — invalid
-for a model trained with Genomic RoPE.
+Encodes every profile with the released pretrained checkpoint (epoch 85), passing the
+genomic-rank position_ids the encoder was trained with.
 
 Outputs (in --outdir, default results/pretrained_cls/):
   embeddings_cls.npy        per-sample CLS pooler_output   [N, 256]
@@ -14,11 +12,8 @@ Outputs (in --outdir, default results/pretrained_cls/):
   analysis_summary.json     geometry + probe metrics
   report.txt                human-readable summary
 
-Correctness note: this is the PRETRAIN encoder (no age supervision, age_weight=0),
-so a weak age probe is EXPECTED — pretraining is pure reconstruction+contrastive.
-The health signals to check are geometry (effective rank, anisotropy) and
-biological structure (tissue separability). The genomic-RoPE fix is what makes
-the extracted CLS actually match the trained model.
+The pretrained encoder saw no age labels (age_weight=0); probes and geometry (effective
+rank, anisotropy, tissue separability) describe what pretraining alone encoded.
 
 Usage (cluster):
   python scripts/evaluation/extract_pretrain_cls.py \
@@ -46,10 +41,10 @@ log = logging.getLogger("pretrained_cls")
 # ── args ──────────────────────────────────────────────────────────────────────
 def parse_args():
     p = argparse.ArgumentParser(description="MethylLlama pretrain CLS extraction + analysis")
-    p.add_argument("--checkpoint", required=True, help="WCED pretrain .ckpt (ep85)")
+    p.add_argument("--checkpoint", required=True, help="mWCED-pretrained checkpoint (.ckpt)")
     p.add_argument("--data", required=True, help="labeled h5ad (e.g. altumage_21k_3way.h5ad)")
     p.add_argument("--tokenizer", required=True)
-    p.add_argument("--genomic_rank", required=True, help="cpg_genomic_rank_finetune.npy")
+    p.add_argument("--genomic_rank", required=True, help="genomic rank array matching the CpG panel of --data")
     p.add_argument("--outdir", default="results/pretrained_cls")
     p.add_argument("--batch_size", type=int, default=32)
     p.add_argument("--age_col", default="age")

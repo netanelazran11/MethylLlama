@@ -50,4 +50,4 @@ for i in "${!JOB_IDS[@]}"; do
 done
 echo ""
 echo "Monitor: squeue -u \$USER"
-echo "Logs:    ${REPO}/logs_llama-wced/methyllama-kfold_fold*"
+echo "Logs:    ${REPO}/logs/methyllama-kfold_fold*"

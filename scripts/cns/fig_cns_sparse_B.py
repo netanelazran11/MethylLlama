@@ -1,5 +1,5 @@
 """
-fig_cns_sparse_B.py  (CNS task, stage 5 - sparse training and test data)
+fig_cns_sparse_B.py  (CNS task: sparse training and test data)
 ========================================================================
 The figure of the question "when every profile, in training and in test, is measured at only part of its CpGs, which
 representation classifies best, and down to / up to which level?" Capper reference profiles, 5 x 5 CV, the same linear

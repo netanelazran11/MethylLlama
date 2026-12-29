@@ -1,9 +1,9 @@
 """
 ScaleAdaptEncoder — Sinusoidal continuous value encoder.
 
-Replaces the default 2-layer MLP beta encoder in SCBertModel embeddings.
+Encodes beta values with a trainable sinusoidal basis.
 
-Why: Beta values [0, 1] need high-resolution continuous encoding.
+Beta values [0, 1] need high-resolution continuous encoding.
 A 2-layer MLP can miss subtle differences (0.85 vs 0.87) that are
 biologically meaningful for age prediction.
 
@@ -168,7 +168,7 @@ def patch_scale_adapt_encoder(
     zero_as_special_token: bool = False,  # caller must set True for WCED, False for MLM
 ) -> bool:
     """
-    Replace the MLP beta encoder on an SCBert embeddings layer with ScaleAdaptEncoder.
+    Replace the MLP beta encoder of an embeddings layer with ScaleAdaptEncoder.
 
     Works for both MLM and WCED (the WCED add_forward patch uses
     embeddings_layer.beta_values_embeddings with the same interface).

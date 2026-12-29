@@ -1,5 +1,5 @@
 """
-external_labels.py  (CNS task, stage 6 - labels of the external cohort GSE215240)
+external_labels.py  (CNS task: labels of the external cohort GSE215240)
 =================================================================================
 GSE215240 (Sturm et al., Nat Med 2023; 1,124 paediatric CNS tumours, EPIC 937 + 450K 187) lists only the WHO
 histology on GEO. The paper's Supplementary Table 1 gives, per patient, the class of the reference random-forest

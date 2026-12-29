@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Create a genomic rank array for the fine-tune CpG set (19k subset of 49k pretrain CpGs).
+Create a genomic rank array for the fine-tune CpG set (21,368-CpG subset of the 49,156 pretraining CpGs).
 
 The pretrain genomic_rank.npy maps each DATA COLUMN INDEX in the pretrain h5ad
 to its genomic rank (0-based, sorted by chromosome + position).
@@ -12,27 +12,23 @@ cannot reuse the pretrain array directly.
 This script:
   1. Loads pretrain h5ad var names  → pretrain CpG name list (49,156 entries)
   2. Loads pretrain genomic_rank.npy → rank[i] = genomic rank of pretrain column i
-  3. Loads fine-tune h5ad var names  → fine-tune CpG name list (19k entries)
+  3. Loads fine-tune h5ad var names  → fine-tune CpG name list (21,368 entries)
   4. For each fine-tune CpG, looks up its pretrain column index → its genomic rank
   5. Saves cpg_genomic_rank_finetune.npy with len == n_finetune_cpgs
 
-Usage (on cluster):
+Usage:
     python scripts/data/create_finetune_genomic_rank.py
 
 Outputs:
     resources/cpg_genomic_rank_finetune.npy
 """
 
-import sys
+import os
 from pathlib import Path
 
 import numpy as np
 
-import os
 DATA = os.environ.get("METHYLLAMA_DATA", "data")          # see configs/paths.example.sh
-REPO = os.environ.get("METHYLLAMA_REPO", ".")             # scripts run from the repository root
-METHYLGPT = os.environ.get("METHYLGPT_DIR", "MethylGPT")  # MethylGPT pipeline (comparison only)
-
 REPO = Path(__file__).resolve().parents[2]
 
 PRETRAIN_H5AD      = Path(DATA + "/data_methyl_pretrain_type3_h5ad/methylgpt_pretrain_type3.h5ad")

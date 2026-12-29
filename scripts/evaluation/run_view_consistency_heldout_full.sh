@@ -10,9 +10,9 @@
 #SBATCH --output=logs/%x_%A_%a.out
 #SBATCH --error=logs/%x_%A_%a.err
 # SLURM partition is site-specific: add one if your cluster requires it.
-# Resources used for the manuscript run (authors' cluster): --partition=salmon --gres=gpu:l40s:1
+# Resources used for the manuscript run (authors' cluster): --gres=gpu:l40s:1
 # ─────────────────────────────────────────────────────────────────────────────
-# FINAL cross-view consistency for Fig. 2a/b: the whole held-out partition of the
+# Cross-view consistency for Fig. 2a/b: the whole held-out partition of the
 # pretraining corpus (16,912 profiles), overlap and disjoint views, 3 seeds each, plus one
 # negative control (pattern_only: measured-CpG pattern kept, values replaced by per-CpG means).
 # Seven array tasks, one (condition, seed) each, about 2 h per task.
@@ -23,10 +23,11 @@
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
 
+TASK="${SLURM_ARRAY_TASK_ID:?submit with sbatch --array=0-6 or set SLURM_ARRAY_TASK_ID}"
 CONDS=(overlap overlap overlap disjoint disjoint disjoint pattern_only)
 SEEDS=(0 1 2 0 1 2 0)
-COND="${CONDS[$SLURM_ARRAY_TASK_ID]}"
-SEED="${SEEDS[$SLURM_ARRAY_TASK_ID]}"
+COND="${CONDS[$TASK]}"
+SEED="${SEEDS[$TASK]}"
 
 REPO="${METHYLLAMA_REPO:-${SLURM_SUBMIT_DIR:-$(pwd)}}"
 source "${REPO}/configs/paths.sh" || { echo "ERROR: create configs/paths.sh from configs/paths.example.sh and run from the repository root"; exit 1; }
@@ -50,7 +51,7 @@ export PYTHONUNBUFFERED=1
 
 echo "============================================================"
 echo "Cross-view consistency, full held-out partition"
-echo "Array ${SLURM_ARRAY_JOB_ID} task ${SLURM_ARRAY_TASK_ID}: condition=${COND} seed=${SEED}"
+echo "Array ${SLURM_ARRAY_JOB_ID:-local} task ${TASK}: condition=${COND} seed=${SEED}"
 echo "Host: $(hostname)  Time: $(date)"
 echo "============================================================"
 
@@ -60,4 +61,4 @@ python scripts/evaluation/view_consistency_heldout_full.py \
     --condition "${COND}" --seed "${SEED}" --n_samples 0 \
     --outdir "${OUTDIR}"
 
-echo "DONE task ${SLURM_ARRAY_TASK_ID}: $(date)"
+echo "DONE task ${TASK}: $(date)"

@@ -10,17 +10,13 @@
 #SBATCH --output=logs/%x_%j.out
 #SBATCH --error=logs/%x_%j.err
 # SLURM partition is site-specific: add one if your cluster requires it.
-# Resources used for the manuscript run (authors' cluster): --partition=goldfish --gres=gpu:h200:4
+# Resources used for the manuscript run (authors' cluster): --gres=gpu:h200:4
 
 set -euo pipefail
 
 # ─────────────────────────────────────────────────────────────────────────────
-# MethylLlama-Small 6L: 256D × 6L × 4H, FFN=512 (~3.9M encoder params)
-#
-# Three improvements over baseline (pretrain_llama_small.sh, 4L FFN=320):
-#   1. Depth:        4L → 6L  (hierarchical representation, Geneformer-style)
-#   2. FFN width:    320 → 512  (expansion ratio 1.25× → 2.0×, standard range)
-#   3. Contrastive:  InfoNCE weight=0.05  (view-invariant CLS, reconstruction primary)
+# MethylLlama mWCED pretraining: 6 layers, hidden 256, 4 heads, FFN 512;
+# reconstruction plus InfoNCE (weight 0.05) between two 50% views.
 #
 # RoPE with genomic ordering:
 #   CpGs sorted by chromosomal position in each sequence → RoPE encodes
@@ -30,7 +26,7 @@ set -euo pipefail
 
 REPO="${METHYLLAMA_REPO:-${SLURM_SUBMIT_DIR:-$(pwd)}}"
 source "${REPO}/configs/paths.sh" || { echo "ERROR: create configs/paths.sh from configs/paths.example.sh and run from the repository root"; exit 1; }
-LOGDIR="${REPO}/logs_llama-wced"
+LOGDIR="${REPO}/logs"
 
 # ─── Data ────────────────────────────────────────────────────────────────────
 DATA_DIR="${METHYLLAMA_DATA}/data_methyl_pretrain_type3_h5ad"
@@ -75,7 +71,7 @@ RESUME_CHECKPOINT="${RESUME_CHECKPOINT:-}"
 # ─── WandB ───────────────────────────────────────────────────────────────────
 WANDB_ENTITY="${WANDB_ENTITY:-}"
 WANDB_PROJECT="pretrain-llama-wced"
-WANDB_RUN_NAME="llama-6L-all49k-r${INPUT_RATIO}-w${CONTRASTIVE_WEIGHT}-genomic-${SLURM_JOB_ID}"
+WANDB_RUN_NAME="llama-6L-all49k-r${INPUT_RATIO}-w${CONTRASTIVE_WEIGHT}-genomic-${SLURM_JOB_ID:-local}"
 
 OUTROOT="${REPO}/outputs/${WANDB_PROJECT}"
 OUTDIR="${OUTROOT}/${WANDB_RUN_NAME}"
@@ -94,7 +90,7 @@ fi
 echo "============================================================"
 echo "METHYLLAMA 6L PRETRAINING (256D × 6L × 4H, FFN=512)"
 echo "============================================================"
-echo "Job: ${SLURM_JOB_ID} | Host: $(hostname) | Time: $(date)"
+echo "Job: ${SLURM_JOB_ID:-local} | Host: $(hostname) | Time: $(date)"
 echo "Data:        ${PRETRAIN_DATA}"
 echo "CpGs:        ${SUBSET_K}, input_ratio=${INPUT_RATIO}"
 echo "Model:       ${NUM_LAYERS}L × ${HIDDEN_SIZE}D × ${NUM_HEADS}H (head_dim=$((HIDDEN_SIZE / NUM_HEADS)), FFN=${INTERMEDIATE_SIZE})"

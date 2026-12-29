@@ -9,7 +9,7 @@ repository-code: "https://github.com/netanelazran11/MethylLlama"
 url: "https://huggingface.co/netanelazran1/MethylLlama"
 abstract: >-
   MethylLlama is a Transformer encoder for human DNA methylation profiles, pretrained without phenotype
-  labels on 169,120 array profiles with the Whole-CpG Encoder-Decoder (WCED) objective. This repository
+  labels on 169,120 array profiles with the methylation Whole-CpG Encoder-Decoder (mWCED) objective. This repository
   contains the model code, the scripts that produced every result of the manuscript, the result files and
   the exact software environment of those runs.
 keywords:

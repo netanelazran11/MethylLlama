@@ -75,8 +75,5 @@ MethylGPT.
 
 ## Provenance
 
-The original files are in the authors' working copy of MethylGPT
-(`tutorials_local/MethylGPT_tutorials/finetuning_age_prediction/` and
-`scripts/finetuning_age_prediction_medium/`). The five per-fold SLURM scripts there are replaced
-by `finetune_fold.sh` and `extract_predictions_fold.sh`, which take the fold as `FOLD`; paths
-were made relative. W&B runs of the manuscript: see `docs/PROVENANCE.md`.
+Adapted from MethylGPT (commit `ca14cc2`, `tutorials/finetuning_age_prediction/`). The fold is
+passed as `FOLD` to `finetune_fold.sh` and `extract_predictions_fold.sh`; paths are relative. W&B runs of the manuscript: see `docs/PROVENANCE.md`.

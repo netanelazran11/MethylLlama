@@ -105,7 +105,7 @@ CNS, pilots and figures), follow [`docs/REPRODUCE.md`](docs/REPRODUCE.md).
 
 | Path | Contents |
 |---|---|
-| `bmfm_methylation/` | the model: `llama/` (encoder, β encoder, WCED objective, pretraining and fine-tuning entry points), `shared/` (dataset, view sampling, tokenizer) |
+| `bmfm_methylation/` | the model: `llama/` (encoder, β encoder, mWCED objective, pretraining and fine-tuning entry points), `shared/` (dataset, view sampling, tokenizer) |
 | `scripts/` | every script behind the manuscript, by stage ([`docs/REPRODUCE.md`](docs/REPRODUCE.md)) |
 | `objective_pilot/` | contrastive-weight pilot (Supplementary Note 2) |
 | `results/` | result files of the original runs ([`results/README.md`](results/README.md)) |
@@ -141,12 +141,11 @@ All data are public. Only the 500-profile demo subset (`tutorials/data/`) and de
 
 | Data | Source | Used for |
 |---|---|---|
-| Pretraining corpus: 169,120 profiles, 49,156 CpGs (EWAS Data Hub, ClockBase) | [MethylGPT](https://github.com/albert-ying/MethylGPT) (Ying et al., 2024) | pretraining; CNS profiles |
+| Pretraining corpus: 169,120 profiles, 49,156 CpGs (EWAS Data Hub, ClockBase) | [MethylGPT](https://github.com/albert-ying/MethylGPT) (Ying et al., 2024) | pretraining |
 | AltumAge collection: 10,988 profiles, 21,368 CpGs | [AltumAge](https://github.com/rsinghlab/AltumAge) (de Lima Camillo et al., 2022; MIT) | age benchmark, frozen probes |
-| CNS reference and validation cohorts, GSE90496 and GSE109379 (sample sheet in `resources/cns/`) | Capper et al., 2018; read from the pretraining corpus | CNS classification |
-| External CNS cohort GSE215240 (classes from the paper's Supplementary Table 1) | Sturm et al., 2023 | CNS external test |
-| HumanMethylation450 manifest, hg38 | [InfiniumAnnotation](https://zwdzwd.github.io/InfiniumAnnotation) (Zhou et al., 2017) | genomic rank |
-| Pretraining annotations (`pretrain_metadata.csv.gz`: study, tissue, sex, age, individual) | with the pretraining corpus | data-structure audit, hard negatives |
+| CNS cohorts GSE90496 and GSE109379 (profiles taken from the pretraining corpus; sample sheet in `resources/cns/`) | Capper et al., 2018 | CNS classification |
+| External CNS cohort GSE215240 | Sturm et al., 2023 | CNS external test |
+| HM450 manifest, hg38 | [InfiniumAnnotation](https://zwdzwd.github.io/InfiniumAnnotation) (Zhou et al., 2017) | genomic rank |
 
 ## Citation
 

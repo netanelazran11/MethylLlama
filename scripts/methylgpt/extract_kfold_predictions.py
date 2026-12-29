@@ -11,30 +11,16 @@ persists per-sample rows. This script reruns inference only (no training, no
 gradient updates) against the already-selected best-valid_medae checkpoint
 per fold, and writes per-sample (sample_id, true_age, predicted_age) rows.
 
-CRITICAL: SAMPLE-ID RECOVERY
------------------------------
-test.parquet (built by convert_h5ad_to_parquet_21k_kfold.py) has ONLY "data"
-and "age" columns -- no sample-ID column. Age_Dataset (finetuning_age_datasets.py)
-indexes purely by row position; nothing in the training/eval pipeline has ever
-used or needed a real GSM ID. This is exactly the same class of risk already
-found on the MethylLlama side (real GSM IDs silently replaced by a
-positional index at one point in the pipeline).
-
-To recover true GSM IDs here, this script independently reproduces the exact
+Sample-ID recovery
+------------------
+test.parquet (built by convert_h5ad_to_parquet_21k_kfold.py) has only "data"
+and "age" columns, and Age_Dataset (finetuning_age_datasets.py) indexes by row
+position. To recover the GSM IDs, this script reproduces the exact
 boolean-mask row selection convert_h5ad_to_parquet_21k_kfold.py used against
 the source h5ad (obs_names_arr = h5ad's own GSM-ID index; mask = isin(test_ids)),
-which -- because neither methyl_aligned nor the mask reorders anything -- yields
-sample IDs in the identical order as test.parquet's rows. This is verified,
-not assumed: the h5ad-recovered ages are compared row-for-row against
-test.parquet's actual age column, and the script aborts loudly (raises,
-non-zero exit) rather than write output if they don't match exactly.
-
-WHAT THIS SCRIPT DOES NOT DO
-------------------------------
-- Does not retrain, fine-tune, or modify any checkpoint.
-- Does not modify finetuning_age_main.py / finetuning_age_models.py /
-  finetuning_age_datasets.py / any existing training script or output.
-- Does not touch the BMFM-RNA/methyl repo.
+which yields sample IDs in the order of test.parquet's rows (neither step
+reorders). The recovered ages are compared row by row with test.parquet's age
+column, and the script exits with an error if they differ.
 
 Usage (one fold at a time -- see extract_predictions_fold.sh):
     methylgpt_env    # configs/paths.sh
@@ -194,15 +180,12 @@ def main():
     log(f"  test rows: {len(test_df)}")
 
     # ------------------------------------------------------------
-    # 3. CRITICAL: recover real GSM sample IDs for test.parquet's row
-    #    order (test.parquet itself has no ID column). Verified, not
-    #    assumed -- see module docstring.
+    # 3. Recover the GSM sample IDs in test.parquet's row order
+    #    (test.parquet has no ID column; see module docstring).
     # ------------------------------------------------------------
     log(f"Recovering true sample IDs from h5ad obs metadata: {args.h5ad}")
     import anndata
-    # Full (non-backed) load, matching convert_h5ad_to_parquet_21k_kfold.py's
-    # already-proven-working loading method exactly, rather than introducing
-    # an untested backed="r" code path this script can't verify beforehand.
+    # Full (non-backed) load, as in convert_h5ad_to_parquet_21k_kfold.py.
     adata = anndata.read_h5ad(args.h5ad)
     if not adata.obs_names.is_unique:
         raise RuntimeError("adata.obs_names is not unique -- cannot safely recover sample IDs.")

@@ -49,12 +49,6 @@ lightning_logs/
 # Office temp files
 ~$*
 
-# Virtual environment
-bmfm_methyl_env/
-
-# SLURM logs
-logs/
-
 # Local paths (copy of configs/paths.example.sh)
 configs/paths.sh
 # keep the empty logs/ directory that SLURM writes into

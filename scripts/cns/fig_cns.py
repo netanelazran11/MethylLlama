@@ -1,12 +1,12 @@
 """
-fig_cns.py  (CNS task, stage 2 - figures from existing results)
+fig_cns.py  (CNS task: figures from existing results)
 ===============================================================
-Draws the CNS figure panels from the tidy CSVs written by fig_cns_data.py (nothing is recomputed here).
+Draws Supplementary Fig. S6 from the tidy CSVs written by fig_cns_data.py (nothing is recomputed here).
 
-  fig_cns_main   c  balanced accuracy, MethylLlama vs MethylGPT (full / 5-shot / 3-shot), 95% bootstrap CI;
+  fig_cns_main   -  balanced accuracy, MethylLlama vs MethylGPT (full / 5-shot / 3-shot), 95% bootstrap CI;
                     raw-data probes as faint reference ticks
-                 b  reference set: profiles and classes per family (families with >= MIN_FAM profiles; rest pooled)
-                 d  per-family balanced accuracy (mean per-class recall), MethylLlama vs MethylGPT, same row order as b
+                 -  reference set: profiles and classes per family (families with >= MIN_FAM profiles; rest pooled)
+                 -  per-family balanced accuracy (mean per-class recall), MethylLlama vs MethylGPT, same row order
   fig_cns_s1     per-class recall, MethylGPT (x) vs MethylLlama (y), marker area ~ class size
 
 Outputs  outputs/cns/figures/{pdf,png,svg}/

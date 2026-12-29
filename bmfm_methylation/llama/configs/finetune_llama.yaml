@@ -1,7 +1,7 @@
 # MethylLlama WCED fine-tuning configuration
 #
 # Usage:
-#   python -m bmfm_methylation.llama_methyl.finetune_wced_llama \
+#   python -m bmfm_methylation.llama.finetune_llama \
 #       data_path=/path/to/methylation.h5ad \
 #       checkpoint_path=/path/to/wced_llama_epoch=N.ckpt \
 #       output_directory=./outputs/llama_finetune
@@ -34,7 +34,7 @@ model_arch:
 data_module:
   batch_size: 32
   num_workers: 4
-  max_length: 21369                # 19,608 fine-tune CpGs + 1 CLS + padding
+  max_length: 21369                # 21,368 fine-tune CpGs + 1 CLS
   subset_k: 49156                  # use ALL available CpGs (caps at dataset size)
   fixed_subset_seed: 42
   filter_age_outliers: false

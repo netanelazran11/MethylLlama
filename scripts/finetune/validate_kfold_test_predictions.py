@@ -2,15 +2,11 @@
 validate_kfold_test_predictions.py
 =====================================
 Cross-fold validation for the per-sample MethylLlama test predictions
-(extract_kfold_test_predictions.py). Runs locally, no GPU -- pure pandas/
-numpy checks against the 5 CSV/JSON outputs after syncing them back from
-the cluster.
-
-Fails loudly (raises, nonzero exit) on any check failure, per spec.
+(extract_kfold_test_predictions.py). CPU only: pandas/numpy checks on the 5 CSV/JSON
+outputs. Exits non-zero on any failed check.
 
 Checks:
-  1. Recomputed MedAE/MAE/R2 per fold match the official WandB test metrics
-     (recorded below, verified directly from WandB this session) within
+  1. Recomputed MedAE/MAE/R2 per fold match the recorded test metrics (below) within
      tolerance.
   2. All 5 CSVs contain exactly the same 2,149 sample IDs.
   3. true_age is identical for every sample_id across all 5 folds.
@@ -28,8 +24,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-# Official test metrics per fold, verified directly from WandB
-# (finetune-llama-small project, fold*-testeval runs) earlier this session.
+# Test metrics per fold, as logged by the fold*-testeval runs (W&B project finetune-llama-small).
 OFFICIAL = {
     0: {"medae": 3.125000, "mae": 4.439657, "r2": 0.932128},
     1: {"medae": 3.215000, "mae": 4.457891, "r2": 0.933666},

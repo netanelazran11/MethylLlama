@@ -10,13 +10,11 @@
 #SBATCH --output=logs/%x_%j.out
 #SBATCH --error=logs/%x_%j.err
 # SLURM partition is site-specific: add one if your cluster requires it.
-# Resources used for the manuscript run (authors' cluster): --partition=salmon --gres=gpu:l40s:1
+# Resources used for the manuscript run (authors' cluster): --gres=gpu:l40s:1
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Genomic RoPE ablation — Step 0: build the fixed 5,000-sample pretrain subset
-# used by BOTH Run A (genomic RoPE) and Run B (no genomic RoPE). CPU-only,
-# read-only on the source h5ad, writes a new file — does not touch anything
-# in the existing pipeline.
+# used by Run A (genomic RoPE) and Run B (no genomic RoPE). CPU only.
 # ─────────────────────────────────────────────────────────────────────────────
 
 set -euo pipefail
