@@ -35,8 +35,8 @@ MedAE gap, paired bootstrap (10,000 resamples): 0.589 years [0.338, 0.815] again
 | CNS tumour classification, 91 classes (balanced accuracy) by share of CpGs measured | 1% | 5% | 20% | 50% | 100% |
 |---|---|---|---|---|---|
 | **MethylLlama** | **0.37** | **0.83** | **0.93** | **0.95** | 0.95 |
-| best raw-β baseline | 0.17 | 0.56 | 0.86 | 0.94 | **0.97** |
 | MethylGPT | 0.20 | 0.49 | 0.71 | 0.81 | 0.84 |
+| best raw-β baseline | 0.17 | 0.56 | 0.86 | 0.94 | **0.97** |
 
 Frozen representations with a linear classifier, trained and tested at the same share of CpGs. MethylLlama is the most accurate
 representation from 0.5% to 50% of the CpGs; the raw-β classifier leads from 80%. All tables and
